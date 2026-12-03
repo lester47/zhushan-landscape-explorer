@@ -585,3 +585,26 @@ body {
     max-width: 100%;
   }
 }
+/* Keep the decorative hero inside the grid at intermediate tablet widths. */
+.hero {
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+}
+.hero-text {
+  min-width: 0;
+}
+.hero-art {
+  min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+.hero-art .welcome-art {
+  transform: none;
+}
+#main:focus {
+  outline: none;
+}
+@media (max-width: 780px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
