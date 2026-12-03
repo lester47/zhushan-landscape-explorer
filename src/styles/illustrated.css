@@ -553,3 +553,35 @@ body {
     box-shadow: none;
   }
 }
+@media (max-width: 480px) {
+  .learning-note {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+  .learning-note > span {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 2rem;
+  }
+  .learning-note > div {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .learning-note h3 {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  .learning-note p {
+    font-size: 0.85rem;
+    line-height: 1.9;
+  }
+  .learning-note button {
+    grid-column: 2;
+    margin: 0;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+  }
+}
