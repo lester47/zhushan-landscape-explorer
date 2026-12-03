@@ -1,0 +1,63 @@
+{
+  "boch": {
+    "url": "https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20190502000002",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "mirror": {
+    "url": "https://www.mirrormedia.mg/story/20210601tour002",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "moe": {
+    "url": "https://itaiwan.moe.gov.tw/docitravel/digi_info.php?area=c&id=90",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "oneday": {
+    "url": "https://onelittleday.com.tw/oneday-07/",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "nantou": {
+    "url": "https://data.nantou.gov.tw/",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8"
+  },
+  "thesis": {
+    "url": "https://nhuir.nhu.edu.tw/retrieve/21077/101NHU05356019-001.pdf",
+    "status": 200,
+    "contentType": "application/pdf",
+    "bytes": 5903149,
+    "note": "PDF downloaded for research; not licensed for redistribution"
+  },
+  "ricelala": {
+    "url": "https://ricelala.com/little-day-zhushan/",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8"
+  },
+  "archives": {
+    "url": "https://catalog.digitalarchives.tw/item/00/5c/c2/1a.html",
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  "verifiedClaims": {
+    "address": "南投縣竹山鎮竹山里祖師街32號",
+    "coordinates": [
+      23.7573519351418,
+      120.685848807186
+    ],
+    "registerDate": "2005-10-21",
+    "allocationApproval": "2013-12-30",
+    "creativeStoreEntry": "2019年底",
+    "thesis": {
+      "author": "蔡柏儀",
+      "date": "2013-06",
+      "printedPage": 55,
+      "pdfPage": 64,
+      "figure": "3-41",
+      "photoDate": "unknown",
+      "permission": "not acquired"
+    },
+    "checkedAt": "2026-12-03"
+  }
+}

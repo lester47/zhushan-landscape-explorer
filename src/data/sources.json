@@ -1,0 +1,154 @@
+[
+  {
+    "id": "boch",
+    "title": "竹山菸草站｜國家文化資產網",
+    "publisher": "文化部文化資產局",
+    "url": "https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20190502000002",
+    "date": null,
+    "accessedAt": "2026-12-03",
+    "page": "官方個案JSON：/data/api/assets/historicalBuilding/20190502000002",
+    "claims": [
+      "1941年完工",
+      "2005-10-21登錄歷史建築",
+      "2013-12-30行政院同意撥用",
+      "祖師街32號與官方經緯度",
+      "官方紀錄載2022年6月營運者轉換"
+    ],
+    "verificationStatus": "已核對官方API個案內容；現行營業狀態仍需當日確認"
+  },
+  {
+    "id": "oneday",
+    "title": "小日子・竹山菸草站",
+    "publisher": "小日子",
+    "url": "https://onelittleday.com.tw/oneday-07/",
+    "date": "2020-04-17",
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": ["2019年底小日子進駐", "祖師街32號", "2020年空間用途記錄"],
+    "verificationStatus": "已讀取原文與頁面日期（頁面另顯示2020-03-30）"
+  },
+  {
+    "id": "mirror",
+    "title": "2021竹山菸草站報導",
+    "publisher": "鏡週刊",
+    "url": "https://www.mirrormedia.mg/story/20210601tour002",
+    "date": "2021-06-10",
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": ["祖師街32號", "2021年文創店舖與木構空間"],
+    "verificationStatus": "已核對頁面刊登日期及報導文字；未取得圖片再利用授權"
+  },
+  {
+    "id": "thesis",
+    "title": "蔡柏儀（2013）認知地圖中的記憶空間與地方意象－以南投縣竹山鎮林圮埔老街為例",
+    "publisher": "南華大學機構典藏",
+    "url": "https://nhuir.nhu.edu.tw/retrieve/21077/101NHU05356019-001.pdf#page=64",
+    "date": "2013-06",
+    "accessedAt": "2026-12-03",
+    "page": "印刷頁55＝PDF頁64，圖3-41 台中煙草輔導站",
+    "claims": [
+      "論文所載1941年興建與歷史用途",
+      "圖3-41修復前外觀線索，圖說為作者自攝，拍攝日期未明"
+    ],
+    "verificationStatus": "已下載核對封面、頁碼與圖說；未取得照片再利用授權"
+  },
+  {
+    "id": "moe",
+    "title": "喚醒竹山菸葉館記憶",
+    "publisher": "教育部數位機會中心",
+    "url": "https://itaiwan.moe.gov.tw/docitravel/digi_info.php?area=c&id=90",
+    "date": null,
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": ["1941年建成", "雲林路與祖師街口", "菸葉收納用途與大面採光窗"],
+    "verificationStatus": "已讀取介紹文字；營運資訊不推定為2026現況"
+  },
+  {
+    "id": "nantou-data",
+    "title": "南投縣文化資產資料集",
+    "publisher": "南投縣政府",
+    "url": "https://data.nantou.gov.tw/dataset/0bf1492e-47fe-423e-b08e-d4a00bbac3b1/resource/42d4a577-f9e7-4c53-8fc6-1d7f74c403f9/preview",
+    "date": null,
+    "accessedAt": "2026-12-03",
+    "page": "第46筆",
+    "claims": ["2005-10-21公告", "祖師街32號"],
+    "verificationStatus": "已交叉核對資料列"
+  },
+  {
+    "id": "commons-2020",
+    "title": "原專賣局臺中支局竹山葉煙草收納場.jpg",
+    "publisher": "Wikimedia Commons / Pbdragonwang",
+    "url": "https://commons.wikimedia.org/wiki/File:原專賣局臺中支局竹山葉煙草收納場.jpg",
+    "date": "2020-06-07",
+    "accessedAt": "2026-12-03",
+    "page": "檔案頁與imageinfo extmetadata",
+    "claims": ["2020-06-07外觀影像，非2026現況"],
+    "verificationStatus": "已核對作者、原作日期與CC BY-SA 4.0授權"
+  },
+  {
+    "id": "ricelala",
+    "title": "南投 小日子竹山菸草站 喝咖啡吃下午茶的好去處 來玩香水DIY",
+    "publisher": "拉拉隨性隨意走走看看",
+    "url": "https://ricelala.com/little-day-zhushan/",
+    "date": "2021-01-01",
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": ["2021年室內活動與空間使用記錄"],
+    "verificationStatus": "已讀取文字，未取得照片再利用授權"
+  },
+  {
+    "id": "archives",
+    "title": "圖3-27 臺中菸葉廠竹山輔導站建築物改良登記簿",
+    "publisher": "數位典藏聯合目錄",
+    "url": "https://catalog.digitalarchives.tw/item/00/5c/c2/1a.html",
+    "date": "2009-01",
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": ["保存維護研究計畫之登記簿線索，不是可直接使用的老照片"],
+    "verificationStatus": "搜尋摘要核對標題，直接存取回傳401；授權待查"
+  },
+  {
+    "id": "commons-front-2020",
+    "title": "Entrance porch of Zhushan Tobacco Station, as taken on 5th October 2020.jpg",
+    "publisher": "Wikimedia Commons / Kai3952",
+    "url": "https://commons.wikimedia.org/wiki/File:Entrance_porch_of_Zhushan_Tobacco_Station,_as_taken_on_5th_October_2020.jpg",
+    "date": "2020-10-05",
+    "accessedAt": "2026-12-03",
+    "page": "檔案頁與imageinfo extmetadata",
+    "claims": ["2020-10-05場域實景，非2026即時現況"],
+    "verificationStatus": "已核對作者、原作日期及CC BY-SA 4.0授權"
+  },
+  {
+    "id": "commons-side-2020",
+    "title": "Front right view of Zhushan Tobacco Station entrance porch, as taken on 5th October 2020.jpg",
+    "publisher": "Wikimedia Commons / Kai3952",
+    "url": "https://commons.wikimedia.org/wiki/File:Front_right_view_of_Zhushan_Tobacco_Station_entrance_porch,_as_taken_on_5th_October_2020.jpg",
+    "date": "2020-10-05",
+    "accessedAt": "2026-12-03",
+    "page": "檔案頁與imageinfo extmetadata",
+    "claims": ["2020-10-05場域實景，非2026即時現況"],
+    "verificationStatus": "已核對作者、原作日期及CC BY-SA 4.0授權"
+  },
+  {
+    "id": "commons-plaza-2020",
+    "title": "Zhushan Tobacco Station amphitheatre, as taken on 5th October 2020.jpg",
+    "publisher": "Wikimedia Commons / Kai3952",
+    "url": "https://commons.wikimedia.org/wiki/File:Zhushan_Tobacco_Station_amphitheatre,_as_taken_on_5th_October_2020.jpg",
+    "date": "2020-10-05",
+    "accessedAt": "2026-12-03",
+    "page": "檔案頁與imageinfo extmetadata",
+    "claims": ["2020-10-05場域實景，非2026即時現況"],
+    "verificationStatus": "已核對作者、原作日期及CC BY-SA 4.0授權"
+  },
+  {
+    "id": "commons-gate-2020",
+    "title": "Zhushan Tobacco Station gate, as taken on 5th October 2020.jpg",
+    "publisher": "Wikimedia Commons / Kai3952",
+    "url": "https://commons.wikimedia.org/wiki/File:Zhushan_Tobacco_Station_gate,_as_taken_on_5th_October_2020.jpg",
+    "date": "2020-10-05",
+    "accessedAt": "2026-12-03",
+    "page": "檔案頁與imageinfo extmetadata",
+    "claims": ["2020-10-05場域實景，非2026即時現況"],
+    "verificationStatus": "已核對作者、原作日期及CC BY-SA 4.0授權"
+  }
+]

@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import {
+  budget,
+  complete,
+  draft,
+  fresh,
+  score,
+  submit,
+  validate,
+  type Draft,
+  type Game,
+} from "../src/domain/game";
+function answers(): Draft[] {
+  const a = Array.from({ length: 6 }, draft);
+  Object.assign(a[0], { found: true, landscape: "人文景觀" });
+  a[1].order = [0, 1, 2, 3];
+  a[2].observed = ["木樑", "窗", "桌椅"];
+  a[3].questions = [0, 1, 2];
+  a[4].classes = ["改變", "保留", "待查證", "待查證"];
+  Object.assign(a[5], {
+    facilities: [
+      { id: 1, type: 0, x: 0.2, y: 0.6 },
+      { id: 2, type: 1, x: 0.5, y: 0.7 },
+    ],
+    reason: "balance",
+  });
+  return a;
+}
+function completed(): Game {
+  let g = fresh();
+  g.drafts = answers();
+  for (let i = 0; i < 6; i++) g = submit(g, i);
+  return g;
+}
+describe("six-station learning progression", () => {
+  it("earns exactly 100 points and one result per station", () => {
+    const g = completed();
+    expect(g.results.map((r) => r?.bestScore)).toEqual([
+      20, 15, 15, 15, 20, 15,
+    ]);
+    expect(g.results.reduce((s, r) => s + (r?.bestScore ?? 0), 0)).toBe(100);
+    expect(validate(g)).toEqual(g);
+  });
+  it("blocks locked and incomplete submissions", () => {
+    const g = fresh();
+    expect(submit(g, 0)).toBe(g);
+    g.drafts = answers();
+    expect(submit(g, 3)).toBe(g);
+    expect(g.results.every((r) => r === null)).toBe(true);
+  });
+  it("records the first score once and improves best without accumulating", () => {
+    let g = fresh();
+    g.drafts = answers();
+    g.drafts[0].landscape = "自然景觀";
+    g = submit(g, 0);
+    expect(g.results[0]).toEqual({ firstScore: 10, bestScore: 10 });
+    g.drafts[0].landscape = "人文景觀";
+    g = submit(g, 0);
+    g = submit(g, 0);
+    expect(g.results[0]).toEqual({ firstScore: 10, bestScore: 20 });
+    g.drafts[0].landscape = "自然景觀";
+    g = submit(g, 0);
+    expect(g.results[0]).toEqual({ firstScore: 10, bestScore: 20 });
+    expect(g.results.filter(Boolean)).toHaveLength(1);
+  });
+  it("unlocks after a completed task even when its score is low", () => {
+    let g = fresh();
+    g.drafts = answers();
+    g.drafts[0].landscape = "自然景觀";
+    g = submit(g, 0);
+    g.drafts[1].order = [3, 2, 1, 0];
+    g = submit(g, 1);
+    expect(g.results[1]).toEqual({ firstScore: 0, bestScore: 0 });
+    g = submit(g, 2);
+    expect(g.results[2]?.bestScore).toBe(15);
+  });
+  it("counts ordered adjacent event pairs and not absolute positions", () => {
+    const d = draft();
+    d.order = [3, 0, 1, 2];
+    expect(score(1, d)).toBe(10);
+    d.order = [3, 2, 1, 0];
+    expect(score(1, d)).toBe(0);
+  });
+  it("requires the three building observations before submission", () => {
+    const d = draft();
+    d.observed = ["窗", "屋頂", "木樑"];
+    expect(complete(2, d)).toBe(false);
+    d.observed.push("桌椅");
+    expect(complete(2, d)).toBe(true);
+    expect(score(2, d)).toBe(15);
+  });
+  it("treats uncertain wood age and current operator as unverified", () => {
+    const d = draft();
+    d.classes = ["改變", "保留", "待查證", "待查證"];
+    expect(score(4, d)).toBe(20);
+    d.classes[2] = "保留";
+    d.classes[3] = "保留";
+    expect(score(4, d)).toBe(10);
+  });
+  it("uses shared facility costs and a ten-token budget", () => {
+    const d = answers()[5];
+    expect(budget(d.facilities)).toBe(3);
+    expect(score(5, d)).toBe(15);
+    d.facilities.push(
+      ...Array.from({ length: 4 }, (_, i) => ({
+        id: i + 3,
+        type: 0,
+        x: 0.5,
+        y: 0.5,
+      })),
+    );
+    expect(budget(d.facilities)).toBe(11);
+    expect(score(5, d)).toBe(10);
+    expect(() =>
+      validate({ ...fresh(), drafts: [...answers().slice(0, 5), d] }),
+    ).toThrow(/預算|格式/);
+  });
+});
+describe("portable save validation", () => {
+  it("returns a detached snapshot", () => {
+    const g = completed();
+    const copy = validate(g);
+    copy.nickname = "另一位";
+    copy.drafts[0].found = false;
+    expect(g.nickname).not.toBe(copy.nickname);
+    expect(g.drafts[0].found).toBe(true);
+  });
+  it.each([null, [], {}, "text", { version: 2 }])(
+    "rejects an unsupported outer document: %j",
+    (v) => expect(() => validate(v)).toThrow(),
+  );
+  it("rejects oversized, out of range, nonfinite or duplicate values", () => {
+    const mutations = [
+      (g: Game) => {
+        g.nickname = "長".repeat(41);
+      },
+      (g: Game) => {
+        g.drafts[0].order = [0, 0, 1, 2];
+      },
+      (g: Game) => {
+        g.drafts[3].questions = [0, 0, 1];
+      },
+      (g: Game) => {
+        g.drafts[5].facilities = [{ id: 1, type: 0, x: NaN, y: 0.3 }];
+      },
+      (g: Game) => {
+        g.drafts[5].facilities = [{ id: 1, type: Infinity, x: 0.2, y: 0.3 }];
+      },
+      (g: Game) => {
+        g.drafts[5].facilities = [
+          { id: 1, type: 0, x: 0.2, y: 0.3 },
+          { id: 1, type: 1, x: 0.3, y: 0.3 },
+        ];
+      },
+      (g: Game) => {
+        g.drafts[0].notes = { bad: "x".repeat(10001) };
+      },
+    ];
+    for (const change of mutations) {
+      const g = fresh();
+      change(g);
+      expect(() => validate(g)).toThrow();
+    }
+  });
+  it("rejects scores beyond maxima and nonsequential unlocks", () => {
+    const g = fresh();
+    g.results[0] = { firstScore: 20, bestScore: 21 };
+    expect(() => validate(g)).toThrow();
+    g.results[0] = null;
+    g.results[1] = { firstScore: 0, bestScore: 0 };
+    expect(() => validate(g)).toThrow();
+  });
+  it("rejects false-shaped results rather than silently accepting them", () => {
+    const g = fresh();
+    (g.results as unknown[])[0] = false;
+    expect(() => validate(g)).toThrow();
+  });
+});

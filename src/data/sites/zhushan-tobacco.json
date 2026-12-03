@@ -1,0 +1,183 @@
+{
+  "siteId": "zhushan-tobacco",
+  "title": "竹山菸草站",
+  "address": "南投縣竹山鎮祖師街32號",
+  "verifiedCoordinates": [23.7573519351418, 120.685848807186],
+  "version": 1,
+  "levels": [
+    "地圖定位",
+    "時光隧道",
+    "建築觀察",
+    "採集聲音",
+    "今昔比較",
+    "未來設計"
+  ],
+  "scenes": [
+    {
+      "name": "正面",
+      "assetId": "scene-illustration",
+      "hotspots": [
+        {
+          "name": "窗",
+          "x": 0.62,
+          "y": 0.6
+        },
+        {
+          "name": "屋頂",
+          "x": 0.5,
+          "y": 0.34
+        },
+        {
+          "name": "入口標示",
+          "x": 0.27,
+          "y": 0.6
+        }
+      ],
+      "hint": "從輪廓和開口觀察使用方式",
+      "sourceIds": ["boch"]
+    },
+    {
+      "name": "側面",
+      "assetId": "scene-illustration",
+      "hotspots": [
+        {
+          "name": "窗",
+          "x": 0.37,
+          "y": 0.65
+        }
+      ],
+      "hint": "比較兩側的窗與屋頂",
+      "sourceIds": ["boch"]
+    },
+    {
+      "name": "室內",
+      "assetId": "scene-illustration",
+      "hotspots": [
+        {
+          "name": "木樑",
+          "x": 0.5,
+          "y": 0.41
+        },
+        {
+          "name": "桌椅",
+          "x": 0.66,
+          "y": 0.64
+        }
+      ],
+      "hint": "不能單憑外觀判斷木料年代",
+      "sourceIds": ["mirror"]
+    },
+    {
+      "name": "廣場",
+      "assetId": "scene-illustration",
+      "hotspots": [
+        {
+          "name": "庭園",
+          "x": 0.82,
+          "y": 0.66
+        }
+      ],
+      "hint": "留意公共活動與休憩的空間",
+      "sourceIds": ["mirror"]
+    }
+  ],
+  "assets": [
+    {
+      "id": "scene-illustration",
+      "path": "inline:Scene.tsx",
+      "alt": "竹山菸草站教學示意圖，非精確測繪",
+      "kind": "illustration",
+      "date": "2026-12-03",
+      "datePrecision": "day",
+      "sourceId": null,
+      "credit": "本專案原創SVG",
+      "license": "MIT",
+      "permissionStatus": "original",
+      "verified": false,
+      "sameViewGroup": null
+    },
+    {
+      "id": "exterior-2020",
+      "path": "assets/zhushan-tobacco/exterior-2020-pbdragonwang.jpg",
+      "alt": "2020年竹山菸草站外觀與廊道",
+      "kind": "photo",
+      "date": "2020-06-07",
+      "datePrecision": "day",
+      "sourceId": "commons-2020",
+      "credit": "Pbdragonwang / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "permissionStatus": "open-license",
+      "verified": true,
+      "sameViewGroup": null
+    },
+    {
+      "id": "front-2020",
+      "path": "assets/zhushan-tobacco/front-2020-kai3952.jpg",
+      "alt": "竹山菸草站正面與前廊",
+      "kind": "photo",
+      "date": "2020-10-05",
+      "datePrecision": "day",
+      "sourceId": "commons-front-2020",
+      "credit": "Kai3952 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "permissionStatus": "open-license",
+      "verified": true,
+      "sameViewGroup": null
+    },
+    {
+      "id": "side-2020",
+      "path": "assets/zhushan-tobacco/side-2020-kai3952.jpg",
+      "alt": "竹山菸草站入口右側視角",
+      "kind": "photo",
+      "date": "2020-10-05",
+      "datePrecision": "day",
+      "sourceId": "commons-side-2020",
+      "credit": "Kai3952 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "permissionStatus": "open-license",
+      "verified": true,
+      "sameViewGroup": null
+    },
+    {
+      "id": "plaza-2020",
+      "path": "assets/zhushan-tobacco/plaza-2020-kai3952.jpg",
+      "alt": "竹山菸草站戶外廣場",
+      "kind": "photo",
+      "date": "2020-10-05",
+      "datePrecision": "day",
+      "sourceId": "commons-plaza-2020",
+      "credit": "Kai3952 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "permissionStatus": "open-license",
+      "verified": true,
+      "sameViewGroup": null
+    },
+    {
+      "id": "gate-2020",
+      "path": "assets/zhushan-tobacco/gate-2020-kai3952.jpg",
+      "alt": "竹山菸草站入口標示",
+      "kind": "photo",
+      "date": "2020-10-05",
+      "datePrecision": "day",
+      "sourceId": "commons-gate-2020",
+      "credit": "Kai3952 / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "permissionStatus": "open-license",
+      "verified": true,
+      "sameViewGroup": null
+    }
+  ],
+  "sources": [
+    "boch",
+    "oneday",
+    "mirror",
+    "thesis",
+    "moe",
+    "commons-2020",
+    "commons-front-2020",
+    "commons-side-2020",
+    "commons-plaza-2020",
+    "commons-gate-2020"
+  ],
+  "coordinateSourceId": "boch"
+}
