@@ -33,6 +33,23 @@ async function send(page: Page) {
   await page.getByRole("button", { name: "提交本關研究", exact: true }).click();
   await expect(page.getByRole("heading", { name: /你獲得了/ })).toBeVisible();
 }
+/** 用滑鼠按住卡片，拖到第 to 張的位置。 */
+async function dragCard(page: Page, name: string, to: number) {
+  await page
+    .locator(".timeline.sortable")
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const cards = page.locator(".timeline.sortable article");
+  const from = page.getByRole("listitem", { name: new RegExp(name) });
+  const a = (await from.boundingBox())!;
+  const b = (await cards.nth(to).boundingBox())!;
+  const x = a.x + a.width / 2;
+  await page.mouse.move(x, a.y + a.height / 2);
+  await page.mouse.down();
+  const y = b.y + (to === 0 ? 4 : b.height / 2 - 2);
+  await page.mouse.move(x, y, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(300); // 等卡片歸位動畫
+}
 async function next(page: Page) {
   await page.getByRole("button", { name: "前往下一站", exact: true }).click();
 }
@@ -83,15 +100,10 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   await send(page);
   expect((await read(page)).results[0]?.bestScore).toBe(20);
   await next(page);
-  await page
-    .getByRole("button", { name: "菸草站蓋好了前移", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "被列為歷史建築前移", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "被列為歷史建築前移", exact: true })
-    .click();
+  await expect(page.getByRole("button", { name: /前移|後移/ })).toHaveCount(0);
+  await dragCard(page, "菸草站蓋好了", 0);
+  await dragCard(page, "被列為歷史建築", 1);
+  expect((await read(page)).drafts[1].order).toEqual([0, 1, 2, 3]);
   await snapshot(page, "1440-level2");
   await send(page);
   expect((await read(page)).results[1]?.bestScore).toBe(15);
@@ -311,5 +323,47 @@ test("iPad touch and keyboard preserve facility placement", async ({
   expect(after.x).toBeLessThan(before.x);
   await page.reload();
   expect((await read(page)).drafts[5].facilities[2].x).toBe(after.x);
+  await context.close();
+});
+test("iPad finger drag reorders the history cards", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 1024, height: 768 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const g = fullGame();
+  g.drafts[1].order = [2, 0, 3, 1];
+  await seed(page, g);
+  await navigate(page, "level/1");
+  const cdp = await context.newCDPSession(page);
+  const touch = async (name: string, to: number) => {
+    await page
+      .locator(".timeline.sortable")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const a = (await page
+      .getByRole("listitem", { name: new RegExp(name) })
+      .boundingBox())!;
+    const b = (await page
+      .locator(".timeline.sortable article")
+      .nth(to)
+      .boundingBox())!;
+    const x = a.x + a.width / 2;
+    const y0 = a.y + a.height / 2;
+    const y1 = b.y + (to === 0 ? 4 : b.height / 2 - 2);
+    const send = (type: string, y: number) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+      });
+    await send("touchStart", y0);
+    for (let k = 1; k <= 10; k++)
+      await send("touchMove", y0 + ((y1 - y0) * k) / 10);
+    await send("touchEnd", y1);
+    await page.waitForTimeout(300); // 等卡片歸位動畫
+  };
+  await touch("菸草站蓋好了", 0);
+  await touch("被列為歷史建築", 1);
+  expect((await read(page)).drafts[1].order).toEqual([0, 1, 2, 3]);
+  await page.screenshot({ path: "screenshots/ipad-level1-sorted.png" });
   await context.close();
 });

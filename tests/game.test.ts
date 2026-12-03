@@ -227,3 +227,12 @@ describe("student report and older saves", () => {
     expect(buf.subarray(0, 2).toString()).toBe("PK");
   });
 });
+
+describe("history card sorting", () => {
+  it("lifts a card out and inserts it at the drop position", async () => {
+    const { moveCard } = await import("../src/domain/game");
+    expect(moveCard([2, 0, 3, 1], 1, 0)).toEqual([0, 2, 3, 1]);
+    expect(moveCard([0, 2, 3, 1], 3, 1)).toEqual([0, 1, 2, 3]);
+    expect(moveCard([0, 1, 2, 3], 0, 3)).toEqual([1, 2, 3, 0]);
+  });
+});

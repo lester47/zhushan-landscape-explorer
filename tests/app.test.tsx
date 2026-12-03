@@ -63,9 +63,12 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     expect(saved().results[0]).toEqual({ firstScore: 20, bestScore: 20 });
     await click("前往下一站");
     await screen.findByRole("heading", { name: /時光隧道/ });
-    await click("菸草站蓋好了前移");
-    await click("被列為歷史建築前移");
-    await click("被列為歷史建築前移");
+    expect(screen.queryByRole("button", { name: /前移|後移/ })).toBeNull();
+    const card = (name: RegExp) => screen.getByRole("listitem", { name });
+    fireEvent.keyDown(card(/菸草站蓋好了/), { key: "ArrowUp" });
+    fireEvent.keyDown(card(/被列為歷史建築/), { key: "ArrowUp" });
+    fireEvent.keyDown(card(/被列為歷史建築/), { key: "ArrowUp" });
+    expect(saved().drafts[1].order).toEqual([0, 1, 2, 3]);
     await send();
     expect(saved().results[1]?.bestScore).toBe(15);
     await click("前往下一站");

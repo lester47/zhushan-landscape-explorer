@@ -7,6 +7,7 @@ import {
   budget,
   costs,
   download,
+  moveCard,
   type Draft,
   type Facility,
 } from "../domain/game";
@@ -129,6 +130,139 @@ export function exportPlan(d: Draft) {
     "image/svg+xml",
   );
 }
+const eventDetails = [
+  "農民把曬好的菸葉送到這裡收放。",
+  "政府認定它是值得好好保護的老房子。",
+  "老房子交給竹山鎮公所管理和整修。",
+  "老房子開了咖啡店和小店，大家可以進去逛。",
+];
+function TimelineSort({
+  order,
+  onChange,
+}: {
+  order: number[];
+  onChange: (order: number[]) => void;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    from: number;
+    startY: number;
+    mids: number[];
+    pointer: number;
+    scroll: number;
+  } | null>(null);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [dy, setDy] = useState(0);
+  const [target, setTarget] = useState<number | null>(null);
+  const [status, setStatus] = useState("");
+  const title = (n: number) => events[n].split("｜")[1];
+  const finish = (commit: boolean) => {
+    const g = drag.current;
+    drag.current = null;
+    setDragging(null);
+    setDy(0);
+    setTarget(null);
+    if (commit && g && target !== null && target !== g.from) {
+      onChange(moveCard(order, g.from, target));
+      setStatus(`「${title(order[g.from])}」放到第 ${target + 1} 張。`);
+    }
+  };
+  // 拖曳時，其他卡片讓出位置
+  const shift = (p: number) => {
+    if (dragging === null || target === null || p === dragging) return 0;
+    const h =
+      list.current?.children[dragging]?.getBoundingClientRect().height ?? 0;
+    const gap = 16;
+    if (dragging < target && p > dragging && p <= target) return -(h + gap);
+    if (dragging > target && p < dragging && p >= target) return h + gap;
+    return 0;
+  };
+  return (
+    <>
+      <div className="timeline sortable" ref={list} role="list">
+        {order.map((n, p) => (
+          <article
+            key={n}
+            tabIndex={0}
+            role="listitem"
+            aria-roledescription="可拖曳的卡片"
+            aria-label={`第 ${p + 1} 張：${title(n)}。按住拖曳，或用上下鍵移動。`}
+            className={dragging === p ? "dragging" : ""}
+            style={{
+              transform: `translateY(${dragging === p ? dy : shift(p)}px)`,
+            }}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || !list.current) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = {
+                from: p,
+                startY: e.clientY,
+                pointer: e.pointerId,
+                scroll: window.scrollY,
+                mids: [...list.current.children].map((c) => {
+                  const r = c.getBoundingClientRect();
+                  return r.top + r.height / 2;
+                }),
+              };
+              setDragging(p);
+              setTarget(p);
+            }}
+            onPointerMove={(e) => {
+              const g = drag.current;
+              if (!g || g.pointer !== e.pointerId) return;
+              // 拖到畫面上下邊緣時自動捲動
+              if (e.clientY < 70) window.scrollBy(0, -14);
+              else if (e.clientY > window.innerHeight - 70)
+                window.scrollBy(0, 14);
+              const move = e.clientY - g.startY + (window.scrollY - g.scroll);
+              setDy(move);
+              const center = g.mids[g.from] + move;
+              let t = 0;
+              g.mids.forEach((m, k) => {
+                if (k !== g.from && center > m) t++;
+              });
+              setTarget(t);
+            }}
+            onPointerUp={() => finish(true)}
+            onPointerCancel={() => finish(false)}
+            onKeyDown={(e) => {
+              const to =
+                e.key === "ArrowUp"
+                  ? p - 1
+                  : e.key === "ArrowDown"
+                    ? p + 1
+                    : -1;
+              if (to < 0 || to > 3) return;
+              e.preventDefault();
+              onChange(moveCard(order, p, to));
+              setStatus(`「${title(n)}」移到第 ${to + 1} 張。`);
+              requestAnimationFrame(() =>
+                (
+                  list.current?.children[to] as HTMLElement | undefined
+                )?.focus(),
+              );
+            }}
+          >
+            <span className="year" aria-hidden="true">
+              {p + 1}
+            </span>
+            <div>
+              <h3>{title(n)}</h3>
+              <p>{eventDetails[n]}</p>
+              <p className="clue">{timelineClues[n]}</p>
+            </div>
+            <span className="grip" aria-hidden="true">
+              ⠿
+            </span>
+          </article>
+        ))}
+      </div>
+      <p className="micro" role="status">
+        {status || "鍵盤：先選到卡片，再按 ↑ ↓ 移動。"}
+      </p>
+    </>
+  );
+}
 export default function Levels({
   i,
   d,
@@ -140,7 +274,6 @@ export default function Levels({
 }) {
   const [hot, setHot] = useState("");
   const [zoom, setZoom] = useState<number | null>(null);
-  const [drag, setDrag] = useState<number | null>(null);
   const [past, setPast] = useState<Facility[][]>([]);
   const [message, setMessage] = useState("");
   const [mark, setMark] = useState<number | null>(null);
@@ -173,68 +306,16 @@ export default function Levels({
       </>
     );
   if (i === 1) {
-    const swap = (from: number, to: number) => {
-      const a = [...d.order];
-      [a[from], a[to]] = [a[to], a[from]];
-      set({ order: a });
-    };
     return (
       <>
         <div className="section-intro">
           <span className="eyebrow">HISTORY FILES</span>
           <h2>把散落的時光，重新拼起來。</h2>
           <p>
-            卡片上的年份被擦掉了！讀讀每張卡的線索，從最早排到最近。可以拖曳交換，或按「前移」「後移」。
+            卡片上的年份被擦掉了！讀讀每張卡的線索，用手指或滑鼠按住卡片，拖到正確的位置，從最早排到最近。
           </p>
         </div>
-        <div className="timeline">
-          {d.order.map((n, p) => (
-            <article
-              key={n}
-              draggable
-              onDragStart={() => setDrag(p)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => {
-                if (drag !== null) swap(drag, p);
-                setDrag(null);
-              }}
-            >
-              <span className="year" aria-hidden="true">
-                {p + 1}
-              </span>
-              <div>
-                <h3>{events[n].split("｜")[1]}</h3>
-                <p>
-                  {
-                    [
-                      "農民把曬好的菸葉送到這裡收放。",
-                      "政府認定它是值得好好保護的老房子。",
-                      "老房子交給竹山鎮公所管理和整修。",
-                      "老房子開了咖啡店和小店，大家可以進去逛。",
-                    ][n]
-                  }
-                </p>
-                <p className="clue">{timelineClues[n]}</p>
-              </div>
-              <div className="actions">
-                <button
-                  disabled={p === 0}
-                  aria-label={`${events[n].split("｜")[1]}前移`}
-                  onClick={() => swap(p, p - 1)}
-                >
-                  前移
-                </button>
-                <button
-                  disabled={p === 3}
-                  aria-label={`${events[n].split("｜")[1]}後移`}
-                  onClick={() => swap(p, p + 1)}
-                >
-                  後移
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <TimelineSort order={d.order} onChange={(order) => set({ order })} />
         <a
           href="https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20190502000002"
           target="_blank"
