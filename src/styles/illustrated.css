@@ -608,3 +608,20 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 480px) {
+  .page:has(.town-map) .section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 65px;
+    align-items: start;
+    gap: 14px;
+  }
+  .page:has(.town-map) .section-heading h1 {
+    font-size: 1.45rem;
+  }
+  .page:has(.town-map) .progress-ring {
+    position: static;
+    width: 65px;
+    height: 65px;
+    margin-top: 0;
+  }
+}
