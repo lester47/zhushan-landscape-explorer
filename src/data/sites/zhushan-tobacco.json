@@ -165,6 +165,20 @@
       "permissionStatus": "open-license",
       "verified": true,
       "sameViewGroup": null
+    },
+    {
+      "id": "explorer-watercolor",
+      "path": "assets/zhushan-tobacco/explorer-watercolor.webp",
+      "alt": "AI生成的竹山探索情境水彩插畫，非史料或實景",
+      "kind": "illustration",
+      "date": "2026-12-03",
+      "datePrecision": "day",
+      "sourceId": "ai-explorer-art",
+      "credit": "OpenAI ImageGen / 本專案製作",
+      "license": "AI-generated; not a historical source",
+      "permissionStatus": "project-generated",
+      "verified": false,
+      "sameViewGroup": null
     }
   ],
   "sources": [
@@ -177,7 +191,8 @@
     "commons-front-2020",
     "commons-side-2020",
     "commons-plaza-2020",
-    "commons-gate-2020"
+    "commons-gate-2020",
+    "ai-explorer-art"
   ],
   "coordinateSourceId": "boch"
 }

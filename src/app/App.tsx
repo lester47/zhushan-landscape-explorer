@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import Scene from "../components/Scene";
+import WelcomeArt from "../components/WelcomeArt";
+import ResearchIcon from "../components/ResearchIcon";
 import Levels, { events, hints, Plan, exportPlan } from "../levels/Levels";
 import {
   badges,
@@ -18,7 +19,6 @@ import {
   type Draft,
 } from "../domain/game";
 import sources from "../data/sources.json";
-const icons = ["◎", "◷", "⌂", "♧", "▣", "✧"];
 const descriptions = [
   "循著街道，找到故事的起點",
   "整理年代，讀懂地方的變遷",
@@ -243,14 +243,13 @@ export default function App() {
                   <br />
                   <b>祖師街 32 號</b>
                 </span>
-                <Scene />
+                <WelcomeArt />
                 <div className="art-stamp">
                   地方記憶
                   <br />
                   <b>1941</b>
                   <span>故事從這裡開始</span>
                 </div>
-                <span className="art-note">原創場景示意・非史料照片</span>
               </div>
             </section>
             <section className="journey-section">
@@ -272,7 +271,7 @@ export default function App() {
                         "journey-icon " + (g.results[i] ? "finished" : "")
                       }
                     >
-                      {g.results[i] ? "✓" : icons[i]}
+                      <ResearchIcon index={i} done={!!g.results[i]} />
                     </span>
                     <span className="micro">
                       任務 {String(i + 1).padStart(2, "0")}
@@ -292,6 +291,7 @@ export default function App() {
             <section className="learning-note">
               <span>✧</span>
               <div>
+                <span className="eyebrow">每一個好奇，都是研究的開始</span>
                 <h3>答案不只在選項裡，也藏在你的觀察中。</h3>
                 <p>
                   拍下建築線索、聽聽不同聲音，分辨有證據的事實，再為家鄉畫出未來。
@@ -306,7 +306,7 @@ export default function App() {
             <span className="eyebrow">BEFORE THE JOURNEY</span>
             <h1>先認識我們的研究場域</h1>
             <div className="intro-grid">
-              <Scene />
+              <WelcomeArt />
               <div>
                 <h2>一座建築，許多種生活。</h2>
                 <p>
@@ -348,7 +348,7 @@ export default function App() {
             </div>
             <div className="map-layout">
               <div className="town-map">
-                <Scene />
+                <WelcomeArt />
                 <span className="map-label street-one">祖師街</span>
                 <span className="map-label street-two">雲林路</span>
                 <span className="north">北 ↑</span>
@@ -376,7 +376,7 @@ export default function App() {
                     <b>{v}</b>
                   </button>
                 ))}
-                <span className="image-tag">探索路線示意・非實際街道比例</span>
+                <span className="image-tag">AI 探索情境・非實際街道比例</span>
               </div>
               <aside className="field-notebook">
                 <span className="eyebrow">MY FIELD NOTES</span>
@@ -413,7 +413,7 @@ export default function App() {
                   任務 {level + 1} / 6 · {[20, 15, 15, 15, 20, 15][level]} 分
                 </span>
                 <h1>
-                  {icons[level]} {titles[level]}
+                  <ResearchIcon index={level} /> {titles[level]}
                 </h1>
                 <p>{descriptions[level]}</p>
               </div>
@@ -591,7 +591,7 @@ export default function App() {
               {evidence.map((e, i) => (
                 <article className={g.results[i] ? "collected" : ""} key={e}>
                   <span className="badge-icon">
-                    {g.results[i] ? icons[i] : "○"}
+                    <ResearchIcon index={i} />
                   </span>
                   <span className="eyebrow">任務 {i + 1}</span>
                   <h2>{e}</h2>

@@ -1,0 +1,555 @@
+/* The generated artwork is decorative. Interactive evidence scenes keep their SVG geometry. */
+:root {
+  --ink: #20594d;
+  --gold: #b47d36;
+}
+body {
+  background-color: #f6f2e7;
+}
+.header {
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.brand-icon {
+  background: #20594d;
+  box-shadow:
+    inset 0 0 0 4px #20594d,
+    inset 0 0 0 5px #e9dbad80;
+}
+.header nav a {
+  transition: color 0.18s;
+}
+.header nav a:hover {
+  color: #a16b38;
+}
+.hero {
+  grid-template-columns: 43% 57%;
+  padding-top: 56px;
+  padding-bottom: 48px;
+  min-height: 610px;
+  overflow: visible;
+}
+.hero-text {
+  padding-right: 12px;
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 3.65vw, 3.35rem);
+  line-height: 1.55;
+  letter-spacing: 0.045em;
+}
+.hero .eyebrow {
+  color: #80673f;
+  letter-spacing: 0.12em;
+}
+.hero-description {
+  color: #5d7060;
+  line-height: 2;
+}
+.hero .accent {
+  color: #a3663d;
+}
+.hero .accent:after {
+  background: #d8ad5a40;
+  height: 10px;
+  bottom: 0;
+}
+.hero .primary {
+  border-radius: 9px 9px 18px 9px;
+  padding: 16px 28px;
+  box-shadow: 0 7px 18px #174e461c;
+}
+.primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px #174e4626;
+}
+.hero-art {
+  margin-left: -12px;
+  margin-right: -25px;
+  align-items: center;
+}
+.welcome-art {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  isolation: isolate;
+}
+.welcome-art > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.5;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(
+    ellipse 75% 73% at 50% 49%,
+    #000 69%,
+    transparent 100%
+  );
+}
+.welcome-art > svg {
+  width: 100%;
+  display: block;
+}
+.art-disclosure {
+  display: block;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #68795f;
+  padding: 8px 5px 0;
+}
+.hero-art .welcome-art {
+  transform: scale(1.07);
+}
+.hero-art .orbit {
+  display: none;
+}
+.hero-art .scene-caption {
+  top: -8px;
+  left: auto;
+  right: 12px;
+  background: #faf8efe8;
+  border: 1px solid #c8d0ba;
+  border-radius: 6px;
+  padding: 9px 16px;
+  transform: rotate(3deg);
+  z-index: 3;
+  box-shadow: 0 4px 12px #32482909;
+}
+.hero-art .art-stamp {
+  right: 0;
+  bottom: 5%;
+  background: #f8f3e3ec;
+  border-color: #c5a263;
+  box-shadow:
+    inset 0 0 0 4px #f8f3e3,
+    inset 0 0 0 5px #c2ac7c;
+}
+.hero-meta {
+  gap: 16px;
+}
+.hero-meta span {
+  padding: 0 0 0 0;
+}
+.journey-section {
+  border-top: 0;
+  position: relative;
+  padding-top: 18px;
+}
+.journey-section:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55px;
+  border-top: 3px solid #b7975d;
+}
+.journey-section .section-heading {
+  margin-top: 23px;
+}
+.journey-strip {
+  background: linear-gradient(110deg, #e8ecde70, #f8f5e940);
+  border: 1px solid #dbe0cf;
+  border-radius: 18px;
+  padding: 8px 12px;
+}
+.journey-strip:before {
+  top: 57px;
+}
+.journey-strip button {
+  border-radius: 12px;
+}
+.journey-strip button:hover:not(:disabled) {
+  background: #e5ebd980;
+}
+.journey-icon {
+  border-radius: 16px 20px 15px 22px;
+  width: 62px;
+  height: 62px;
+  background: #f9f7eb;
+  box-shadow:
+    0 0 0 8px #edf0e4,
+    0 5px 9px #394d3110;
+  border-color: #bfcbb2;
+  color: #39654c;
+}
+.journey-strip button:nth-child(2n) .journey-icon {
+  background: #f0e5ce;
+  color: #8b693c;
+}
+.journey-strip button:nth-child(3n) .journey-icon {
+  background: #e2e9d6;
+  color: #526d46;
+}
+.journey-strip .journey-icon.finished {
+  background: #2c6552;
+  color: #fff7dc;
+}
+.research-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+.journey-icon .research-icon {
+  width: 30px;
+  height: 30px;
+}
+.learning-note {
+  border: 0;
+  border-radius: 12px;
+  padding: 28px 30px;
+  background: #e8ecdf;
+  position: relative;
+}
+.learning-note:before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  border-left: 3px solid #aab88e;
+}
+.learning-note .eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.learning-note > span {
+  color: #a58343;
+}
+.intro-grid > .welcome-art {
+  align-self: center;
+  padding: 15px 0;
+}
+.town-map {
+  background: #e7ead9;
+  box-shadow:
+    inset 0 0 0 7px #f7f4e5,
+    0 9px 24px #24483108;
+  border-radius: 20px;
+}
+.town-map > .welcome-art {
+  height: 100%;
+  min-height: 470px;
+  display: grid;
+  align-items: center;
+}
+.town-map .welcome-art img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  mask-image: none;
+  opacity: 0.86;
+}
+.town-map .art-disclosure {
+  display: none;
+}
+.town-map .image-tag {
+  background: #fffbeeec;
+  z-index: 3;
+  font-size: 0.72rem;
+  border: 1px solid #e0d8bc;
+}
+.town-map .map-label {
+  background: #fff8e4e6;
+  padding: 5px 13px;
+  border-radius: 4px;
+  border: 1px solid #d5c59c;
+}
+.town-map .route-line path {
+  stroke: #fbf0ca;
+  stroke-width: 5;
+  filter: drop-shadow(0 1px 1px #5f7040);
+}
+.station {
+  border-radius: 24px;
+  padding: 6px 15px 6px 6px;
+  border-color: #c8bc97;
+  background: #fffcefef;
+  box-shadow: 0 4px 12px #2f482e24;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  z-index: 2;
+}
+.station:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 16px #2f482e38;
+  background: #fffdf2;
+}
+.station span {
+  background: #34684f;
+  box-shadow:
+    inset 0 0 0 3px #34684f,
+    inset 0 0 0 4px #ffffff35;
+}
+.station.locked {
+  opacity: 0.8;
+  filter: saturate(0.5);
+}
+.field-notebook,
+.toolbox {
+  border-radius: 16px 16px 10px 10px;
+  background: linear-gradient(140deg, #edf0e3, #e8ecdc);
+  border-color: #d0dac3;
+  box-shadow: 0 8px 24px #2d4c2d08;
+  border-top: 4px solid #809568;
+}
+.field-notebook .primary,
+.toolbox .primary {
+  border-radius: 8px;
+}
+.stage {
+  border-radius: 16px;
+  border-color: #dbe0cf;
+  box-shadow: 0 5px 20px #364c2b06;
+}
+.level-heading h1 .research-icon {
+  color: #648357;
+  width: 0.85em;
+  margin-right: 8px;
+  stroke-width: 1.35;
+}
+.observation-scene,
+.plan {
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 70%, #e6ead2, #f0f0e1);
+}
+.observation-scene > svg,
+.plan > svg {
+  filter: drop-shadow(0 8px 5px #3f573412);
+}
+.hotspot {
+  box-shadow: 0 3px 9px #284a3025;
+  background: #fffbebf5;
+}
+.choice {
+  border-radius: 9px;
+  background: #fbfaf2;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.choice:hover {
+  border-color: #91a27e;
+  background: #f2f3e5;
+}
+.choice:has(input:checked) {
+  background: #e8efdf;
+  border-color: #83a074;
+}
+.timeline article {
+  border-radius: 10px;
+  background: linear-gradient(120deg, #f6f0e1, #faf8ee);
+  box-shadow: 0 3px 8px #7b694009;
+}
+.timeline .year {
+  color: #a3753c;
+}
+.dialogue {
+  border: 1px solid #d4ddc5;
+  background: linear-gradient(120deg, #e5ead6, #f2f1df);
+  border-radius: 14px;
+}
+.photo-frame {
+  border-radius: 10px;
+}
+.photo-button {
+  background: #f9f5e8;
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid #ddd8c5;
+  box-shadow: 0 4px 12px #3f4d2d10;
+}
+.photo-button:hover:not(:disabled) {
+  background: #efeddb;
+}
+.evidence-grid article {
+  border-radius: 12px;
+}
+.evidence-grid article.collected {
+  box-shadow: 0 4px 14px #394d2d08;
+}
+.badge-icon {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  border: 1px solid #ceb98d;
+  border-radius: 50%;
+  background: #f5edda;
+  margin: 0 0 15px 10px;
+}
+.badge-icon .research-icon {
+  width: 26px;
+  height: 26px;
+}
+.evidence-slot {
+  border-radius: 10px;
+}
+#main:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (max-width: 1050px) {
+  .hero {
+    grid-template-columns: 44% 56%;
+    min-height: 530px;
+    padding-top: 45px;
+  }
+  .hero h1 {
+    font-size: 2.55rem;
+  }
+  .hero-art {
+    margin-left: -5px;
+    margin-right: -16px;
+  }
+  .hero-art .scene-caption {
+    top: 0;
+    right: 5px;
+    font-size: 0.7rem;
+  }
+  .hero-art .art-stamp {
+    bottom: 3%;
+  }
+  .hero-meta {
+    gap: 10px;
+  }
+}
+@media (max-width: 780px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 38px 24px 25px;
+    min-height: 0;
+  }
+  .hero-text {
+    padding-right: 0;
+  }
+  .hero h1 {
+    font-size: 2.65rem;
+  }
+  .hero-art {
+    margin: 35px 0 0;
+    min-height: 0;
+    max-width: 650px;
+  }
+  .hero-art .welcome-art {
+    transform: none;
+  }
+  .hero-art .scene-caption {
+    top: -12px;
+    right: 0;
+    padding: 7px 12px;
+  }
+  .hero-art .art-stamp {
+    right: 0;
+    bottom: 9%;
+    padding: 9px 13px;
+  }
+  .hero-art .art-stamp b {
+    font-size: 1.6rem;
+  }
+  .hero-art .welcome-art img {
+    transform: none;
+  }
+  .journey-section {
+    margin-top: 20px;
+  }
+  .journey-strip {
+    padding: 6px 8px;
+  }
+  .journey-icon {
+    box-shadow: 0 0 0 5px #edf0e4;
+  }
+  .learning-note {
+    padding: 24px 20px;
+  }
+  .intro-grid > .welcome-art {
+    max-width: 600px;
+    justify-self: center;
+  }
+  .town-map > .welcome-art {
+    min-height: 480px;
+  }
+}
+@media (max-width: 480px) {
+  .hero {
+    padding: 32px 18px 22px;
+  }
+  .hero h1 {
+    font-size: 2.05rem;
+  }
+  .hero-description {
+    font-size: 0.94rem;
+  }
+  .hero-art {
+    margin-top: 32px;
+  }
+  .hero-art .scene-caption {
+    font-size: 0.64rem;
+    padding: 6px 10px;
+    right: 0;
+  }
+  .hero-art .art-stamp {
+    font-size: 0.58rem;
+    right: -3px;
+    bottom: 14%;
+    padding: 6px 10px;
+  }
+  .hero-art .art-stamp b {
+    font-size: 1.25rem;
+  }
+  .art-disclosure {
+    font-size: 0.68rem;
+    padding-top: 10px;
+  }
+  .journey-icon {
+    width: 53px;
+    height: 53px;
+  }
+  .journey-icon .research-icon {
+    width: 25px;
+    height: 25px;
+  }
+  .journey-strip b {
+    font-size: 0.95rem;
+  }
+  .journey-strip .micro {
+    font-size: 0.72rem;
+  }
+  .town-map > .welcome-art {
+    min-height: 380px;
+  }
+  .town-map .image-tag {
+    font-size: 0.65rem;
+    max-width: calc(100% - 12px);
+  }
+  .station {
+    padding: 5px 8px 5px 5px;
+    gap: 5px;
+  }
+  .station b {
+    font-size: 0.824rem;
+  }
+  .learning-note .eyebrow {
+    font-size: 0.68rem;
+  }
+  .level-heading h1 .research-icon {
+    margin-right: 3px;
+  }
+}
+@media print {
+  .welcome-art {
+    display: none;
+  }
+  .badge-icon {
+    background: white;
+    border-color: #999;
+  }
+  .stage,
+  .toolbox,
+  .evidence-grid article {
+    box-shadow: none;
+  }
+}

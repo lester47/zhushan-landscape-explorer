@@ -51,3 +51,7 @@
 授權：[Creative Commons 姓名標示－相同方式分享4.0](https://creativecommons.org/licenses/by-sa/4.0/)。下載為Commons提供的縮圖版本；網站依版面縮放或顯示局部，若另行改作，改作影像須保留相同授權並標示修改。原始照片不受程式碼MIT授權取代。
 
 地圖：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，OSM資料採ODbL。Leaflet採BSD-2-Clause，其他套件各保留原套件授權。使用線上圖磚不等於取得其離線大量下載權；本專案離線使用自有示意圖。
+
+## ImageGen情境美術（非史料）
+
+2026-12-03以OpenAI ImageGen產生水彩探索插畫。用途僅為頁面裝飾與虛擬探索情境；建築造型、人物與周邊地景為想像，非實景、非歷史重建，不支持任何史實。metadata見assets manifest的`explorer-watercolor`。操作關卡中的真實照片、相機熱點素材與來源不以此圖替代。

@@ -150,5 +150,19 @@
     "page": "檔案頁與imageinfo extmetadata",
     "claims": ["2020-10-05場域實景，非2026即時現況"],
     "verificationStatus": "已核對作者、原作日期及CC BY-SA 4.0授權"
+  },
+  {
+    "id": "ai-explorer-art",
+    "title": "首頁水彩探索情境插畫（AI生成）",
+    "publisher": "本專案 / OpenAI ImageGen",
+    "url": "https://openai.com/index/image-generation/",
+    "date": "2026-12-03",
+    "accessedAt": "2026-12-03",
+    "page": null,
+    "claims": [
+      "僅用於情境與視覺裝飾",
+      "建築外觀、人物及周邊景物為想像，不可作為歷史、地理或現況證據"
+    ],
+    "verificationStatus": "AI生成教學示意；不是實景照片，不作史料驗證"
   }
 ]
