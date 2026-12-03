@@ -308,3 +308,10 @@ export function download(
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+/** 把 from 位置的卡片拿起來，插到 to 位置。 */
+export function moveCard(order: number[], from: number, to: number) {
+  const a = [...order];
+  const [card] = a.splice(from, 1);
+  a.splice(to, 0, card);
+  return a;
+}
