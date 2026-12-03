@@ -3,6 +3,7 @@ import WelcomeArt from "../components/WelcomeArt";
 import ResearchIcon from "../components/ResearchIcon";
 import TextField from "../components/TextField";
 import { downloadWord } from "../domain/report";
+import { detectiveCards } from "../domain/content";
 import Levels, { events, hints, Plan, exportPlan } from "../levels/Levels";
 import {
   badges,
@@ -19,6 +20,10 @@ import {
   validate,
   type Game,
   type Draft,
+  CAPS,
+  LEVELS,
+  MAIN_LEVELS,
+  TOTAL,
 } from "../domain/game";
 import sources from "../data/sources.json";
 const descriptions = [
@@ -28,6 +33,7 @@ const descriptions = [
   "用好問題聽見不同的聲音",
   "分辨觀察、推論與證據",
   "為保存與生活提出新想像",
+  "換你當老師，找出同學的錯",
 ];
 // 簡單的課堂防偷看，不是安全權限控制；密語寫在 README 的教師說明。
 const TEACHER_CODE = "zhushan";
@@ -38,6 +44,7 @@ const feedback = [
   "好問題讓對方說出很多故事，也會請對方拿出照片或文件。「是不是1941年蓋的」只能回答是或不是；「一定很臭吧」是先替別人下結論；問住址電話是私人資料，都不適合。回憶很珍貴，但要和資料比對才知道對不對。",
   "用途從放菸葉變成小店是「改變」；房子還在原地是「保留」；木頭是不是全部原本的、2026年是不是同一家店，光看照片和文章不能確定，所以要「待查證」。",
   "10枚代幣要用完不超過；展示和維護都要有，老房子才留得住；也要想到居民的生活。提案沒有標準答案，說出你的理由最重要。",
+  "會挑錯，代表你真的懂了！阿明錯在：把人蓋的房子當自然景觀、年份排錯、沒查證就下結論、把猜的說成看到的。木樑窗戶的觀察和兼顧保存與生活的規劃是對的。",
 ];
 function SourceList() {
   return (
@@ -99,13 +106,13 @@ export default function App() {
     }
   }, [g, warning]);
   const done = g.results.filter(Boolean).length;
-  const current = Math.min(done, 5);
+  const current = Math.min(done, LEVELS - 1);
   const levelMatch = /^level\/(\d)$/.exec(route);
   const level = levelMatch ? Number(levelMatch[1]) : null;
   const allowed =
     level !== null &&
     level >= 0 &&
-    level < 6 &&
+    level < LEVELS &&
     (level === 0 || !!g.results[level - 1]);
   const setDraft = (i: number, p: Partial<Draft>) =>
     setG((old) => ({
@@ -237,7 +244,7 @@ export default function App() {
                 </div>
                 <div className="hero-meta">
                   <span>◷ 約 25–30 分鐘</span>
-                  <span>◎ 六站探索任務</span>
+                  <span>◎ 六站任務＋挑戰關</span>
                   <span>♧ 國小四年級適用</span>
                 </div>
               </div>
@@ -262,7 +269,7 @@ export default function App() {
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">YOUR FIELD JOURNEY</span>
-                  <h2>六個任務，讀懂一個地方</h2>
+                  <h2>六個任務＋一關挑戰，讀懂一個地方</h2>
                 </div>
                 <p>從「看見」開始，走向「理解」與「參與」。</p>
               </div>
@@ -348,7 +355,9 @@ export default function App() {
                 <p>沿著研究路線，一步步拼起竹山的故事。</p>
               </div>
               <div className="progress-ring">
-                <b>{done}/6</b>
+                <b>
+                  {done}/{LEVELS}
+                </b>
                 <span>任務完成</span>
               </div>
             </div>
@@ -389,7 +398,7 @@ export default function App() {
                 <h2>研究員工具箱</h2>
                 <p>完成必做任務並提交，就能前往下一站。答錯也能繼續研究。</p>
                 <div className="progress-track">
-                  <span style={{ width: (done / 6) * 100 + "%" }} />
+                  <span style={{ width: (done / LEVELS) * 100 + "%" }} />
                 </div>
                 <p>
                   {done} 張證據卡 · {done} 枚徽章
@@ -398,7 +407,7 @@ export default function App() {
                   className="primary"
                   onClick={() => go(`level/${current}`)}
                 >
-                  {done === 6 ? "回訪最後一站" : "開始下一個任務"}
+                  {done === LEVELS ? "回訪最後一站" : "開始下一個任務"}
                 </button>
                 <button onClick={() => go("handbook")}>打開調查手冊</button>
                 <p className="micro">
@@ -416,7 +425,7 @@ export default function App() {
                   返回探索地圖
                 </button>
                 <span className="micro">
-                  任務 {level + 1} / 6 · {[20, 15, 15, 15, 20, 15][level]} 分
+                  任務 {level + 1} / {LEVELS} · {CAPS[level]} 分
                 </span>
                 <h1>
                   <ResearchIcon index={level} /> {titles[level]}
@@ -432,6 +441,7 @@ export default function App() {
                     i={level}
                     d={g.drafts[level]}
                     set={(p) => setDraft(level, p)}
+                    submitted={!!g.results[level]}
                   />
                 </div>
                 <aside className="toolbox">
@@ -455,6 +465,7 @@ export default function App() {
                             "選三個好問題，再判斷兩句話是回憶還是有資料可以查。",
                             "完成四張線索卡分類，再留下自己的觀察。",
                             "配置10枚以內代幣，選擇規劃理由。",
+                            "判斷阿明的6段作答有沒有錯，抓出錯誤類型。",
                           ][level]
                         }
                       </p>
@@ -522,8 +533,7 @@ export default function App() {
                     <span className="eyebrow">RESEARCH COMPLETE</span>
                     <h2>你獲得了「{badges[level]}」徽章</h2>
                     <p>
-                      這次得分 {score(level, g.drafts[level])} /{" "}
-                      {[20, 15, 15, 15, 20, 15][level]}
+                      這次得分 {score(level, g.drafts[level])} / {CAPS[level]}
                     </p>
                     <p>{feedback[level]}</p>
                     {level === 1 && (
@@ -537,10 +547,18 @@ export default function App() {
                       <button
                         className="primary"
                         onClick={() =>
-                          go(level === 5 ? "handbook" : `level/${level + 1}`)
+                          go(
+                            level === LEVELS - 1
+                              ? "handbook"
+                              : `level/${level + 1}`,
+                          )
                         }
                       >
-                        {level === 5 ? "完成！翻開調查手冊" : "前往下一站"}
+                        {level === LEVELS - 1
+                          ? "完成！翻開調查手冊"
+                          : level === MAIN_LEVELS - 1
+                            ? "挑戰第七關：挑錯偵探"
+                            : "前往下一站"}
                       </button>
                       <button
                         onClick={() => {
@@ -575,7 +593,7 @@ export default function App() {
               <div className="score-total">
                 <b>
                   {g.results.reduce((s, r) => s + (r?.bestScore ?? 0), 0)}
-                  <small>/100</small>
+                  <small>/{TOTAL}</small>
                 </b>
                 <p>
                   首次 {g.results.reduce((s, r) => s + (r?.firstScore ?? 0), 0)}{" "}
@@ -677,6 +695,20 @@ export default function App() {
                           <p>{g.drafts[5].proposal || "尚未填寫提案"}</p>
                         </>
                       )}
+                      {i === 6 && (
+                        <p>
+                          抓出阿明的錯：
+                          {
+                            detectiveCards.filter(
+                              (c, k) =>
+                                c.wrong &&
+                                g.drafts[6].judge?.[k] === "錯" &&
+                                g.drafts[6].errType?.[k] === c.type,
+                            ).length
+                          }{" "}
+                          / 4 個
+                        </p>
+                      )}
                     </>
                   )}
                   <button
@@ -776,18 +808,19 @@ export default function App() {
                     {titles.map((t, i) => (
                       <section key={t}>
                         <h3>
-                          {t}（{[20, 15, 15, 15, 20, 15][i]}分）
+                          {t}（{CAPS[i]}分）
                         </h3>
                         <p>{feedback[i]}</p>
                         <p>
                           {
                             [
                               "定位10分、人文景觀10分。",
-                              "每組正確相鄰年代各5分，共15分。",
-                              "木樑、窗、桌椅各5分。",
-                              "三個合宜問題各5分。",
+                              "每組正確相鄰年代各5分（共15分），四張全對再加5分。",
+                              "木樑、窗、桌椅各5分，寫下至少一則觀察筆記再加5分。",
+                              "三個合宜問題各4分；兩題「回憶或有資料可查」各4分。",
                               "改變、保留、待查證、待查證各5分。",
-                              "合法預算5分、展示與維護都有5分、兼顧保存生活的理由5分。",
+                              "合法預算5分、展示與維護都有5分、有居民活動或休憩設施5分、兼顧保存生活的理由5分。",
+                              "6段各判斷對錯2分；4段有錯的再選對錯誤類型各2分，共20分（第1、2、4、5段有錯；第3、6段沒問題）。",
                             ][i]
                           }
                         </p>
@@ -907,7 +940,9 @@ export default function App() {
                 <button onClick={() => setClearStep(1)}>我要清除進度</button>
               ) : (
                 <>
-                  <p role="alert">再次確認：六關紀錄、筆記與提案都會移除。</p>
+                  <p role="alert">
+                    再次確認：所有關卡紀錄、筆記與提案都會移除。
+                  </p>
                   <button
                     onClick={() => {
                       setG(fresh());

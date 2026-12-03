@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../src/app/App";
@@ -70,7 +71,7 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     fireEvent.keyDown(card(/被列為歷史建築/), { key: "ArrowUp" });
     expect(saved().drafts[1].order).toEqual([0, 1, 2, 3]);
     await send();
-    expect(saved().results[1]?.bestScore).toBe(15);
+    expect(saved().results[1]?.bestScore).toBe(20);
     await click("前往下一站");
     await screen.findByRole("heading", { name: /建築觀察/ });
     await click("室內");
@@ -149,12 +150,38 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
       "先維護，再展示與辦理居民活動。",
     );
     await send();
+    await click("挑戰第七關：挑錯偵探");
+    await screen.findByRole("heading", { name: /挑錯偵探/ });
+    const answers: [string, string][] = [
+      ["錯", "景觀分類錯了"],
+      ["錯", "年代順序錯了"],
+      ["對", ""],
+      ["錯", "沒有查證就下結論"],
+      ["錯", "把猜的說成看到的"],
+      ["對", ""],
+    ];
+    for (let k = 0; k < 6; k++) {
+      const card = () =>
+        within(document.querySelectorAll<HTMLElement>(".detective-card")[k]);
+      const [j, t] = answers[k];
+      await user.click(
+        card().getByLabelText(j === "錯" ? "🔍 有錯" : "👍 沒問題"),
+      );
+      if (t) await user.click(card().getByLabelText(t));
+    }
+    await user.type(
+      screen.getByRole("textbox", { name: "第 1 段正確應該是…" }),
+      "菸草站是人文景觀",
+    );
+    await send();
+    expect(saved().results[6]?.bestScore).toBe(20);
+    expect(screen.getAllByText(/✓ 抓對了/)).toHaveLength(6);
     await click("完成！翻開調查手冊");
     await screen.findByRole("heading", { name: "竹山研究隊的竹山調查手冊" });
     expect(
       saved().results.reduce((sum, r) => sum + (r?.bestScore ?? 0), 0),
-    ).toBe(100);
-    expect(saved().results.filter(Boolean)).toHaveLength(6);
+    ).toBe(140);
+    expect(saved().results.filter(Boolean)).toHaveLength(7);
     mounted.unmount();
     mounted = render(<App />);
     await screen.findByRole("heading", { name: "竹山研究隊的竹山調查手冊" });
@@ -164,7 +191,7 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     await user.click(screen.getByLabelText("自然景觀", { exact: true }));
     await send();
     expect(saved().results[0]).toEqual({ firstScore: 20, bestScore: 20 });
-    expect(saved().results.filter(Boolean)).toHaveLength(6);
+    expect(saved().results.filter(Boolean)).toHaveLength(7);
     mounted.unmount();
   });
   it("prevents locked routes and refuses submission until required work is finished", async () => {

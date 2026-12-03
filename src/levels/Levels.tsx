@@ -13,6 +13,8 @@ import {
 } from "../domain/game";
 import site from "../data/sites/zhushan-tobacco.json";
 import {
+  detectiveCards,
+  errorTypes,
   claims,
   events,
   facilityNames,
@@ -35,6 +37,7 @@ export const hints = [
   "好問題能讓對方說出很多故事，而且有禮貌。只能回答「是」或「不是」的問題，聽到的就很少。",
   "想一想：哪些看得出來改變了？哪些一直沒變？哪些光看照片和文字還不能確定，要再去問、去查？",
   "先保留至少1枚給歷史展示、1枚給維護，再想想居民的生活。",
+  "想想每一關學到的重點：哪些是看到的？哪些只是猜的？有沒有證據？年份有沒有排對？",
 ];
 export function Plan({
   facilities,
@@ -267,10 +270,12 @@ export default function Levels({
   i,
   d,
   set,
+  submitted = false,
 }: {
   i: number;
   d: Draft;
   set: (p: Partial<Draft>) => void;
+  submitted?: boolean;
 }) {
   const [hot, setHot] = useState("");
   const [zoom, setZoom] = useState<number | null>(null);
@@ -740,6 +745,100 @@ export default function Levels({
         )}
       </>
     );
+  if (i === 6) {
+    const pick = (k: "judge" | "errType" | "fix", n: number, v: string) =>
+      set({
+        [k]: (d[k] ?? ["", "", "", "", "", ""]).map((x, j) =>
+          j === n ? v : x,
+        ),
+      });
+    return (
+      <>
+        <div className="section-intro">
+          <span className="eyebrow">DETECTIVE CHALLENGE</span>
+          <h2>換你當老師，找出阿明的錯！</h2>
+          <p>
+            同學阿明交了一份調查手冊。有些地方寫錯了，有些是對的。請一段一段判斷：有錯嗎？錯在哪裡？正確應該怎麼寫？
+          </p>
+          <p className="notice">阿明是老師設計的練習角色，不是真的同學。</p>
+        </div>
+        {detectiveCards.map((c, n) => {
+          const judge = (d.judge ?? [])[n] ?? "";
+          const type = (d.errType ?? [])[n] ?? "";
+          const right =
+            judge === (c.wrong ? "錯" : "對") && (!c.wrong || type === c.type);
+          return (
+            <fieldset className="detective-card" key={c.station}>
+              <legend>
+                <span className="eyebrow">{c.station}</span>
+                阿明寫：「{c.text}」
+              </legend>
+              <div className="choice-row">
+                {[
+                  ["錯", "🔍 有錯"],
+                  ["對", "👍 沒問題"],
+                ].map(([v, t]) => (
+                  <label className="choice" key={v}>
+                    <input
+                      type="radio"
+                      name={"judge" + n}
+                      checked={judge === v}
+                      onChange={() =>
+                        set({
+                          judge: (d.judge ?? []).map((x, j) =>
+                            j === n ? v : x,
+                          ),
+                          errType: (d.errType ?? []).map((x, j) =>
+                            j === n && v === "對" ? "" : x,
+                          ),
+                        })
+                      }
+                    />
+                    {t}
+                  </label>
+                ))}
+              </div>
+              {judge === "錯" && (
+                <>
+                  <p className="micro">錯在哪裡？</p>
+                  <div className="choice-row wrap">
+                    {errorTypes.map((t) => (
+                      <label className="choice" key={t}>
+                        <input
+                          type="radio"
+                          name={"type" + n}
+                          checked={type === t}
+                          onChange={() => pick("errType", n, t)}
+                        />
+                        {t}
+                      </label>
+                    ))}
+                  </div>
+                  <TextField
+                    label={`第 ${n + 1} 段正確應該是…`}
+                    optional
+                    value={(d.fix ?? [])[n] ?? ""}
+                    onChange={(v) => pick("fix", n, v)}
+                    starters={["正確應該是", "因為"]}
+                  />
+                </>
+              )}
+              {submitted && judge && (
+                <p className={"response" + (right ? " good" : "")}>
+                  {right
+                    ? "✓ 抓對了！"
+                    : c.wrong
+                      ? `✗ 這段其實有錯（${c.type}）：`
+                      : "✗ 這段其實沒問題："}
+                  {c.why}
+                </p>
+              )}
+            </fieldset>
+          );
+        })}
+      </>
+    );
+  }
   return (
     <>
       <div className="budget">

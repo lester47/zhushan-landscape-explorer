@@ -73,13 +73,23 @@ function fullGame() {
     facilities: [
       { id: 1, type: 0, x: 0.2, y: 0.6 },
       { id: 2, type: 1, x: 0.5, y: 0.7 },
+      { id: 3, type: 2, x: 0.7, y: 0.7 },
     ],
     reason: "balance",
   });
-  for (let i = 0; i < 6; i++) g = submit(g, i);
+  g.drafts[6].judge = ["錯", "錯", "對", "錯", "錯", "對"];
+  g.drafts[6].errType = [
+    "景觀分類錯了",
+    "年代順序錯了",
+    "",
+    "沒有查證就下結論",
+    "把猜的說成看到的",
+    "",
+  ];
+  for (let i = 0; i < 7; i++) g = submit(g, i);
   return g;
 }
-test("six stations: interaction, 100 points, refresh, retry and exports", async ({
+test("seven stations: interaction, 140 points, refresh, retry and exports", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -106,7 +116,7 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   expect((await read(page)).drafts[1].order).toEqual([0, 1, 2, 3]);
   await snapshot(page, "1440-level2");
   await send(page);
-  expect((await read(page)).results[1]?.bestScore).toBe(15);
+  expect((await read(page)).results[1]?.bestScore).toBe(20);
   await next(page);
   await page.getByRole("button", { name: "室內", exact: true }).click();
   for (const hot of ["木樑", "桌椅"]) {
@@ -173,11 +183,33 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   await page.keyboard.press("ArrowRight");
   await snapshot(page, "1440-level6");
   await send(page);
+  await page.getByRole("button", { name: "挑戰第七關：挑錯偵探" }).click();
+  const answers: [string, string][] = [
+    ["錯", "景觀分類錯了"],
+    ["錯", "年代順序錯了"],
+    ["對", ""],
+    ["錯", "沒有查證就下結論"],
+    ["錯", "把猜的說成看到的"],
+    ["對", ""],
+  ];
+  for (let k = 0; k < 6; k++) {
+    const card = page.locator(".detective-card").nth(k);
+    const [j, t] = answers[k];
+    await card.getByLabel(j === "錯" ? "🔍 有錯" : "👍 沒問題").check();
+    if (t) await card.getByLabel(t).check();
+  }
+  await page
+    .getByRole("textbox", { name: "第 2 段正確應該是…" })
+    .fill("2005年先列為歷史建築，2013年才交給鎮公所。");
+  await snapshot(page, "1440-level7");
+  await send(page);
+  expect((await read(page)).results[6]?.bestScore).toBe(20);
+  await expect(page.getByText(/✓ 抓對了/)).toHaveCount(6);
   await page.getByRole("button", { name: "完成！翻開調查手冊" }).click();
   expect(
     (await read(page)).results.reduce((s, r) => s + (r?.bestScore ?? 0), 0),
-  ).toBe(100);
-  await expect(page.locator(".score-total")).toContainText("100");
+  ).toBe(140);
+  await expect(page.locator(".score-total")).toContainText("140");
   await snapshot(page, "1440-handbook");
   await page.reload();
   expect((await read(page)).nickname).toBe("竹山研究隊");
@@ -189,7 +221,7 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
     firstScore: 20,
     bestScore: 20,
   });
-  expect((await read(page)).results.filter(Boolean)).toHaveLength(6);
+  expect((await read(page)).results.filter(Boolean)).toHaveLength(7);
   await navigate(page, "handbook");
   await page
     .getByRole("textbox", { name: /哪裡看不懂/ })
@@ -247,6 +279,7 @@ test("mobile and tablet layouts, photographs, touch controls, budget and print",
       "level/3",
       "level/4",
       "level/5",
+      "level/6",
     ]) {
       await navigate(page, route);
       await noOverflow(page);
@@ -280,7 +313,7 @@ test("mobile and tablet layouts, photographs, touch controls, budget and print",
     .first()
     .getByRole("button", { name: "移除" })
     .click();
-  expect((await read(page)).drafts[5].facilities).toHaveLength(7);
+  expect((await read(page)).drafts[5].facilities).toHaveLength(6);
   await navigate(page, "handbook");
   await page.emulateMedia({ media: "print" });
   await page.pdf({
@@ -314,15 +347,15 @@ test("iPad touch and keyboard preserve facility placement", async ({
   await navigate(page, "level/5");
   const add = page.getByRole("button", { name: /休憩座椅.*1 枚/ });
   await add.tap();
-  expect((await read(page)).drafts[5].facilities).toHaveLength(3);
+  expect((await read(page)).drafts[5].facilities).toHaveLength(4);
   const f = page.locator(".facility").last();
-  const before = (await read(page)).drafts[5].facilities[2];
+  const before = (await read(page)).drafts[5].facilities[3];
   await f.focus();
   await page.keyboard.press("ArrowLeft");
-  const after = (await read(page)).drafts[5].facilities[2];
+  const after = (await read(page)).drafts[5].facilities[3];
   expect(after.x).toBeLessThan(before.x);
   await page.reload();
-  expect((await read(page)).drafts[5].facilities[2].x).toBe(after.x);
+  expect((await read(page)).drafts[5].facilities[3].x).toBe(after.x);
   await context.close();
 });
 test("iPad finger drag reorders the history cards", async ({ browser }) => {
