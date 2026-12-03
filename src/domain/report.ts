@@ -1,14 +1,15 @@
 import type { Game } from "./game";
-import { badges, budget, costs, evidence, titles } from "./game";
+import { badges, budget, CAPS, costs, evidence, titles, TOTAL } from "./game";
 import {
   claims,
+  detectiveCards,
   events,
   facilityNames,
   memoryCards,
   questions,
 } from "./content";
 
-const caps = [20, 15, 15, 15, 20, 15];
+const caps = CAPS;
 const reasons: Record<string, string> = {
   balance: "老房子要照顧好、讓大家認識歷史，也要留地方給居民活動和休息",
   shops: "多開幾家店，讓更多遊客來竹山消費",
@@ -74,6 +75,22 @@ export function reportSections(g: Game): ReportSection[] {
       `我這樣安排的理由：${reasons[d[5].reason] ?? "還沒選"}`,
       `給家鄉的提案：${blank(d[5].proposal)}`,
     ]),
+    level(
+      6,
+      detectiveCards.map((c, k) => {
+        const j = d[6]?.judge?.[k] ?? "";
+        const said =
+          j === "錯"
+            ? `我覺得有錯：${d[6].errType?.[k] || "還沒選錯在哪"}`
+            : j === "對"
+              ? "我覺得沒問題"
+              : "還沒判斷";
+        const fix = d[6]?.fix?.[k]?.trim();
+        return `${k + 1}. 阿明寫「${c.text}」→ ${said}${
+          fix ? `；正確應該是：${fix}` : ""
+        }`;
+      }),
+    ),
   ];
 }
 
@@ -121,7 +138,7 @@ export async function downloadWord(g: Game) {
           h("穿越時光・竹山菸草站探險記", HeadingLevel.TITLE),
           p(`研究員：${g.nickname}    日期：${today}`),
           p(
-            `總分：${total} / 100    徽章：${g.results.filter(Boolean).length} / 6 枚`,
+            `總分：${total} / ${TOTAL}    徽章：${g.results.filter(Boolean).length} / ${titles.length} 枚`,
             true,
           ),
           new Table({

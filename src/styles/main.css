@@ -386,7 +386,7 @@ hr {
 }
 .journey-strip {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   position: relative;
 }
 .journey-strip:before {
@@ -2521,5 +2521,61 @@ td {
 @media (prefers-reduced-motion: reduce) {
   .timeline.sortable article {
     transition: none;
+  }
+}
+
+/* 第七關：挑錯偵探 */
+.s6 {
+  left: 64%;
+  top: 52%;
+}
+.detective-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  background: #fffdf6;
+}
+.detective-card legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.detective-card legend .eyebrow {
+  display: block;
+  font-weight: 400;
+}
+.detective-card legend + * {
+  clear: both;
+}
+.choice-row {
+  display: flex;
+  gap: 10px;
+}
+.choice-row.wrap {
+  flex-wrap: wrap;
+}
+.choice-row .choice {
+  flex: 0 1 auto;
+}
+.response.good {
+  border-left-color: var(--bamboo);
+  background: #eaf0dc;
+}
+.challenge-score {
+  font-weight: 700;
+  color: var(--wood);
+}
+@media (max-width: 760px) {
+  .s6 {
+    left: 58%;
+    top: 50%;
+  }
+  .choice-row {
+    flex-wrap: wrap;
   }
 }

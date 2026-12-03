@@ -1,3 +1,4 @@
+import { detectiveCards, errorTypes } from "./content";
 export const VERSION = 1;
 export const titles = [
   "地圖定位",
@@ -6,6 +7,7 @@ export const titles = [
   "人物訪談",
   "今昔比較",
   "未來設計",
+  "挑錯偵探",
 ];
 export const badges = [
   "定位小達人",
@@ -14,6 +16,7 @@ export const badges = [
   "訪談小記者",
   "景觀偵探",
   "家鄉設計師",
+  "挑錯小偵探",
 ];
 export const evidence = [
   "地圖證據卡",
@@ -22,7 +25,13 @@ export const evidence = [
   "訪談紀錄",
   "今昔比較紀錄",
   "未來規劃圖",
+  "挑錯報告",
 ];
+/** 每關滿分20分，七關共140分。 */
+export const CAPS = [20, 20, 20, 20, 20, 20, 20];
+export const TOTAL = CAPS.reduce((s, c) => s + c, 0);
+export const LEVELS = CAPS.length;
+export const MAIN_LEVELS = 6;
 export const costs = [2, 1, 2, 1];
 export type Facility = { id: number; type: number; x: number; y: number };
 export type Draft = {
@@ -35,6 +44,9 @@ export type Draft = {
   scene: string;
   questions: number[];
   memory: string[];
+  judge: string[];
+  errType: string[];
+  fix: string[];
   person: number;
   classes: string[];
   observation: string;
@@ -67,6 +79,9 @@ export function draft(): Draft {
     scene: "正面",
     questions: [],
     memory: ["", ""],
+    judge: ["", "", "", "", "", ""],
+    errType: ["", "", "", "", "", ""],
+    fix: ["", "", "", "", "", ""],
     person: 0,
     classes: ["", "", "", ""],
     observation: "",
@@ -84,8 +99,8 @@ export function fresh(): Game {
   return {
     version: 1,
     nickname: "小小探險家",
-    results: Array(6).fill(null),
-    drafts: Array.from({ length: 6 }, draft),
+    results: Array(LEVELS).fill(null),
+    drafts: Array.from({ length: LEVELS }, draft),
     sound: false,
     wish: "",
   };
@@ -101,6 +116,9 @@ export function complete(i: number, d: Draft) {
     d.questions.length === 3 && (d.memory ?? []).every(Boolean),
     d.classes.every(Boolean),
     d.facilities.length > 0 && !!d.reason,
+    (d.judge ?? []).length === 6 &&
+      d.judge.every(Boolean) &&
+      d.judge.every((j, k) => j !== "錯" || !!(d.errType ?? [])[k]),
   ][i];
 }
 export function score(i: number, d: Draft) {
@@ -108,16 +126,30 @@ export function score(i: number, d: Draft) {
     case 0:
       return (d.found ? 10 : 0) + (d.landscape === "人文景觀" ? 10 : 0);
     case 1:
-      return d.order
-        .slice(0, 3)
-        .reduce((s, v, j) => s + (d.order[j + 1] === v + 1 ? 5 : 0), 0);
+      // 相鄰順序對一組5分，四張全對再加5分
+      return (
+        d.order
+          .slice(0, 3)
+          .reduce((s, v, j) => s + (d.order[j + 1] === v + 1 ? 5 : 0), 0) +
+        (d.order.every((v, j) => v === j) ? 5 : 0)
+      );
     case 2:
-      return ["木樑", "窗", "桌椅"].reduce(
-        (s, v) => s + (d.observed.includes(v) ? 5 : 0),
-        0,
+      // 三個線索各5分，寫下至少一則觀察筆記再加5分
+      return (
+        ["木樑", "窗", "桌椅"].reduce(
+          (s, v) => s + (d.observed.includes(v) ? 5 : 0),
+          0,
+        ) + (Object.values(d.notes).some((v) => v.trim()) ? 5 : 0)
       );
     case 3:
-      return d.questions.filter((v) => v < 3).length * 5;
+      // 好問題各4分；「回憶或資料」判斷各4分
+      return (
+        d.questions.filter((v) => v < 3).length * 4 +
+        ["回憶", "資料"].reduce(
+          (s, v, k) => s + ((d.memory ?? [])[k] === v ? 4 : 0),
+          0,
+        )
+      );
     case 4:
       return ["改變", "保留", "待查證", "待查證"].reduce(
         (s, v, j) => s + (d.classes[j] === v ? 5 : 0),
@@ -134,8 +166,15 @@ export function score(i: number, d: Draft) {
         d.facilities.some((f) => f.type === 1)
           ? 5
           : 0) +
-        (d.reason === "balance" ? 5 : 0)
+        (d.reason === "balance" ? 5 : 0) +
+        (d.facilities.some((f) => f.type === 2 || f.type === 3) ? 5 : 0)
       );
+    case 6:
+      return detectiveCards.reduce((s, c, k) => {
+        const j = (d.judge ?? [])[k];
+        if (j !== (c.wrong ? "錯" : "對")) return s;
+        return s + 2 + (c.wrong && (d.errType ?? [])[k] === c.type ? 2 : 0);
+      }, 0);
     default:
       return 0;
   }
@@ -166,19 +205,25 @@ export function validate(value: unknown): Game {
     g.nickname.length > 40 ||
     typeof g.sound !== "boolean" ||
     !Array.isArray(g.results) ||
-    g.results.length !== 6 ||
+    ![MAIN_LEVELS, LEVELS].includes(g.results.length) ||
     !Array.isArray(g.drafts) ||
-    g.drafts.length !== 6
+    g.drafts.length !== g.results.length
   )
     throw Error("手冊格式不正確");
+  // 舊存檔只有六關：補上第七關
+  while (g.results.length < LEVELS) g.results.push(null);
+  while (g.drafts.length < LEVELS) g.drafts.push(draft());
   if (g.wish === undefined) g.wish = "";
   if (typeof g.wish !== "string" || g.wish.length > 10000)
     throw Error("手冊格式不正確");
   g.drafts.forEach((d) => {
     if (d && typeof d === "object" && d.memory === undefined)
       d.memory = ["", ""];
+    if (d && typeof d === "object")
+      for (const k of ["judge", "errType", "fix"] as const)
+        if (d[k] === undefined) d[k] = ["", "", "", "", "", ""];
   });
-  const caps = [20, 15, 15, 15, 20, 15];
+  const caps = CAPS;
   g.results.forEach((r, i) => {
     if (
       r !== null &&
@@ -248,6 +293,14 @@ export function validate(value: unknown): Game {
       !Array.isArray(d.memory) ||
       d.memory.length !== 2 ||
       !d.memory.every((s) => ["", "回憶", "資料"].includes(s)) ||
+      ![d.judge, d.errType, d.fix].every(
+        (a) =>
+          Array.isArray(a) &&
+          a.length === 6 &&
+          a.every((s) => typeof s === "string" && s.length <= 2000),
+      ) ||
+      !d.judge.every((s) => ["", "錯", "對"].includes(s)) ||
+      !d.errType.every((s) => s === "" || errorTypes.includes(s)) ||
       !Number.isInteger(d.person) ||
       d.person < 0 ||
       d.person > 2 ||

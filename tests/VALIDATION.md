@@ -8,13 +8,13 @@
 
 ### 17項純函式測試
 
-涵蓋六關滿分100分、未解鎖或未完成任務禁止提交、首次分數不變、重試取最高分而非累加、低分提交仍解鎖、年代相鄰配對計分、觀察證據完整性、待查證分類、設施成本共用與預算、存檔深拷貝、版本及外層格式驗證、超長文字、重複年代／訪談／設施ID、NaN／Infinity位置和成本、異常分數與跳關、false形狀結果拒絕。
+涵蓋七關每關20分、滿分140分（含第七關挑錯偵探判斷與錯誤類型計分、六關舊存檔升級）、未解鎖或未完成任務禁止提交、首次分數不變、重試取最高分而非累加、低分提交仍解鎖、年代相鄰配對計分、觀察證據完整性、待查證分類、設施成本共用與預算、存檔深拷貝、版本及外層格式驗證、超長文字、重複年代／訪談／設施ID、NaN／Infinity位置和成本、異常分數與跳關、false形狀結果拒絕。
 
 ### 8項happy-dom UI整合測試
 
 在happy-dom模擬DOM中渲染真正的App與關卡，用Testing Library / user-event操作；沒有替換計分、解鎖或關卡邏輯。測試將navigator設為離線，mock scrollTo、confirm；標註測試mock prompt及影像容器尺寸。不是實際Chromium、Safari或iPad驗收。
 
-1. 由首頁完整六關互動通關100分，筆記與提案在卸載／重掛App後恢復；重試不重複加分；相機捕捉不重複。
+1. 由首頁完整七關互動通關140分，筆記與提案在卸載／重掛App後恢復；重試不重複加分；相機捕捉不重複。
 2. 未解鎖路由與未完成必做任務禁止提交。
 3. 拒絕不相容JSON；有效備份確認後可匯入並恢復筆記。
 4. 清除進度需要第二次確認，取消可保留資料。
@@ -27,9 +27,9 @@
 
 `tests/e2e/game.spec.ts` 包含：
 
-1. 透過UI完整六關通關100分、刷新恢復、低分重試不降低最佳分數、JSON/CSV/SVG下載。
+1. 透過UI完整七關通關140分、刷新恢復、低分重試不降低最佳分數、JSON/CSV/SVG下載。
 2. 錯誤版本JSON匯入拒絕、清除流程二次確認。
-3. 1440×900、1024×768、768×1024、390×844首頁與六關截圖、水平溢出檢查、10枚預算上限與復原、A4列印PDF。
+3. 1440×900、1024×768、768×1024、390×844首頁與七關截圖、水平溢出檢查、10枚預算上限與復原、A4列印PDF。
 4. 離線事件使真實地圖切換本機示意，並可完成任務。
 5. iPad尺寸觸控新增、鍵盤移動設施及刷新保存。
 
@@ -61,7 +61,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium PREVIEW_URL='http://localhost:3
 
 `PREVIEW_URL=https://lester47.github.io/zhushan-landscape-explorer/ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e -- --max-failures=1`：**5 / 5 通過，53.1秒**。原先預覽環境阻擋已透過正式HTTP網址解除，未更改瀏覽器政策。
 
-產出四尺寸首頁與六關截圖、實際通關截圖及handbook-print.pdf。觸控是Chromium hasTouch模擬，不等於實體iPad Safari。人工抽查桌面首頁／第六關與手機建築觀察，其他尺寸已自動檢查水平溢出；PDF尚待逐頁目視。
+產出四尺寸首頁與七關截圖、實際通關截圖及handbook-print.pdf。觸控是Chromium hasTouch模擬，不等於實體iPad Safari。人工抽查桌面首頁／第六關與手機建築觀察，其他尺寸已自動檢查水平溢出；PDF尚待逐頁目視。
 
 ## 教學翻修版（分支 claude/voice-word-export，2026-12-03）
 
@@ -70,3 +70,8 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium PREVIEW_URL='http://localhost:3
 - `PREVIEW_URL=http://localhost:4174/ npm run test:e2e`（vite preview＋Chromium）：5 / 5 通過，含下載 Word 並檢查為有效 .docx（ZIP 標頭）。
 - 下載的 Word 已用 LibreOffice 轉 PDF 目視檢查版面。
 - 尚未驗證：實體 iPad Safari 的語音辨識與 Word 存檔流程。
+
+
+## 2026-12-03 第七關更新
+
+本機 `vite preview` 以 Chromium 執行 Playwright 6/6 通過；Vitest 41/41 通過。
