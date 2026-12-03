@@ -63,9 +63,9 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     expect(saved().results[0]).toEqual({ firstScore: 20, bestScore: 20 });
     await click("前往下一站");
     await screen.findByRole("heading", { name: /時光隧道/ });
-    await click("1941｜興建菸草站前移");
-    await click("2005｜登錄歷史建築前移");
-    await click("2005｜登錄歷史建築前移");
+    await click("菸草站蓋好了前移");
+    await click("被列為歷史建築前移");
+    await click("被列為歷史建築前移");
     await send();
     expect(saved().results[1]?.bestScore).toBe(15);
     await click("前往下一站");
@@ -89,13 +89,16 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
       ["木樑", "桌椅", "窗"].sort(),
     );
     await click("前往下一站");
-    await screen.findByRole("heading", { name: /採集聲音/ });
+    await screen.findByRole("heading", { name: /人物訪談/ });
     for (const q of [
-      "這裡以前有什麼用途？",
-      "以前有哪些人會來這裡？",
-      "有沒有照片或文件可以佐證？",
+      "這裡以前是用來做什麼的？",
+      "以前有哪些人會來這裡？他們在這裡做什麼？",
+      "您有沒有老照片或文件，可以讓我們看看？",
     ])
       await user.click(screen.getByLabelText(q, { exact: true }));
+    await user.click(screen.getAllByLabelText("是回憶")[0]);
+    await user.click(screen.getAllByLabelText("有資料可以查")[1]);
+    expect(screen.getAllByText(/✓ 對！/)).toHaveLength(2);
     await user.type(
       screen.getByLabelText("訪談筆記"),
       "模擬訪談不是居民原話，仍需佐證。",
@@ -104,10 +107,10 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     await click("前往下一站");
     await screen.findByRole("heading", { name: /今昔比較/ });
     const statements = [
-      "倉儲轉為文創空間",
-      "建築原址保留",
-      "全部木料都是1941年的原件",
-      "2026年仍由同一商家經營",
+      "以前放菸葉，現在變成咖啡店和小店",
+      "房子還在原來的地方",
+      "所有木頭都是1941年蓋房子時的木頭",
+      "2026年還是同一家店在經營",
     ];
     for (let i = 0; i < 4; i++)
       await user.selectOptions(
@@ -134,10 +137,12 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     await click(/居民活動.*2 枚/);
     await click(/休憩座椅.*1 枚/);
     await user.click(
-      screen.getByLabelText("同時保存歷史，照顧居民的活動與生活"),
+      screen.getByLabelText(
+        "老房子要照顧好、讓大家認識歷史，也要留地方給居民活動和休息",
+      ),
     );
     await user.type(
-      screen.getByLabelText("給家鄉的一份提案（不自動判分）"),
+      screen.getByLabelText("給家鄉的一份提案"),
       "先維護，再展示與辦理居民活動。",
     );
     await send();
@@ -290,5 +295,116 @@ describe("App integration in simulated DOM (not a browser visual test)", () => {
     expect(saved().drafts[0].found).toBe(true);
     fireEvent(window, new Event("online"));
     expect(document.querySelector(".street-map")).toBeTruthy();
+  });
+  it("fills a writing field by voice and by sentence starters", async () => {
+    const user = userEvent.setup();
+    let instance: {
+      onresult: ((e: unknown) => void) | null;
+      onend: (() => void) | null;
+      lang: string;
+    } | null = null;
+    class FakeRecognition {
+      lang = "";
+      interimResults = false;
+      continuous = false;
+      maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror = null;
+      onend: (() => void) | null = null;
+      start() {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
+        instance = this;
+      }
+      stop() {
+        this.onend?.();
+      }
+    }
+    Object.assign(window, { webkitSpeechRecognition: FakeRecognition });
+    const g = fresh();
+    for (let i = 0; i < 4; i++) g.results[i] = { firstScore: 0, bestScore: 0 };
+    localStorage.setItem(KEY, JSON.stringify(g));
+    render(<App />);
+    await route("level/4");
+    await user.click(screen.getByRole("button", { name: "我看到" }));
+    expect(
+      (
+        screen.getByLabelText("我的觀察", {
+          exact: true,
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toBe("我看到");
+    await user.click(
+      screen.getByRole("button", { name: "用說的輸入我的觀察" }),
+    );
+    expect(instance!.lang).toBe("zh-TW");
+    act(() =>
+      instance!.onresult!({
+        resultIndex: 0,
+        results: [[{ transcript: "木頭窗戶很大" }]],
+      }),
+    );
+    expect(
+      (
+        screen.getByLabelText("我的觀察", {
+          exact: true,
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toBe("我看到木頭窗戶很大");
+    await user.click(
+      screen.getByRole("button", { name: "用說的輸入我的觀察" }),
+    );
+    expect(screen.getByText(/說完了/)).toBeTruthy();
+    expect(saved().drafts[4].observation).toBe("我看到木頭窗戶很大");
+    delete (window as unknown as Record<string, unknown>)
+      .webkitSpeechRecognition;
+  });
+  it("tells the student how to dictate when the browser has no speech recognition", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await route("handbook");
+    await user.click(
+      screen.getByRole("button", {
+        name: /用說的輸入哪裡看不懂/,
+      }),
+    );
+    expect(screen.getByText(/鍵盤上的 🎤 麥克風鍵/)).toBeTruthy();
+  });
+  it("keeps teacher answers behind the passphrase", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await route("teacher");
+    expect(screen.queryByText("顯示標準答案與評量規準")).toBeNull();
+    await user.type(screen.getByLabelText(/老師通關密語/), "1941");
+    await click("打開教師資料");
+    expect(screen.getByRole("status").textContent).toContain("不對");
+    await user.clear(screen.getByLabelText(/老師通關密語/));
+    await user.type(screen.getByLabelText(/老師通關密語/), "zhushan");
+    await click("打開教師資料");
+    expect(screen.getByText("顯示標準答案與評量規準")).toBeTruthy();
+  });
+  it("hands the tablet to the next student only after a second confirmation", async () => {
+    const user = userEvent.setup();
+    const g = fresh();
+    g.nickname = "上一位";
+    g.wish = "想看更多老照片";
+    localStorage.setItem(KEY, JSON.stringify(g));
+    render(<App />);
+    await route("handbook");
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: /哪裡看不懂/,
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toBe("想看更多老照片");
+    await user.click(screen.getByRole("button", { name: "換下一位同學" }));
+    await user.click(screen.getByRole("button", { name: "還沒，先不要" }));
+    expect(saved().nickname).toBe("上一位");
+    await user.click(screen.getByRole("button", { name: "換下一位同學" }));
+    await user.click(
+      screen.getByRole("button", { name: "下載好了，清除並換人" }),
+    );
+    expect(saved().nickname).toBe("小小探險家");
+    expect(saved().wish).toBe("");
   });
 });

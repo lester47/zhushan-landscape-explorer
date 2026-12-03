@@ -35,7 +35,7 @@
 
 介面整合使用實際App與使用者事件完成六關100分，檢查筆記與提案、重新掛載後還原、重試不累加、未完成禁止提交、錯誤及有效JSON匯入、二次清除、超額預算禁止、移除與復原、離線地圖切換。測試環境為happy-dom；未模擬計分函式或關卡，但不能驗證真實瀏覽器排版、觸控與圖片渲染。
 
-## 尚未完成的瀏覽器驗收與截圖
+## （歷史紀錄，已由上方「部署後驗證更新」解除）首次交付時尚未完成的瀏覽器驗收與截圖
 
 已嘗試啟動支持的預覽服務，連線到瀏覽器relay的4173埠逾時，狀態為stopped；修復程式建置後重新嘗試仍同樣失敗。瀏覽器控制初始化（包含使用者授權後重試）持續回報 `the gaas-browser node_repl sandbox cannot be disabled`。另以系統Chromium讀取本機正式檔案時，被環境管理政策以 `net::ERR_BLOCKED_BY_ADMINISTRATOR` 阻擋；未修改或繞過政策。
 
@@ -46,7 +46,7 @@
 - 真實瀏覽器照片失敗、地圖拖曳／縮放、網路離線與重新載入。
 - A4 PDF實際頁面、長文字跨頁、照片放大與影像標註位置。
 
-完整Playwright腳本在 `tests/e2e/game.spec.ts`；正常HTTP預覽環境可執行 `PREVIEW_URL='http://localhost:3000/' npm run test:e2e`，將生成首頁／六關多尺寸截圖及手冊PDF。此版尚未在GitHub Pages、Netlify或其他平台上線，亦 **尚不能宣稱已達課堂實機驗收標準**。
+完整Playwright腳本在 `tests/e2e/game.spec.ts`；正常HTTP預覽環境可執行 `PREVIEW_URL='http://localhost:3000/' npm run test:e2e`，將生成首頁／六關多尺寸截圖及手冊PDF。（首次交付時）此版尚未上線；現已上線，但仍未完成實體iPad Safari驗收。
 
 ## 史料與教材狀態
 

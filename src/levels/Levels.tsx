@@ -2,6 +2,7 @@ import Photo from "../components/Photo";
 import { useRef, useState } from "react";
 import Scene from "../components/Scene";
 import StreetMap from "../components/StreetMap";
+import TextField from "../components/TextField";
 import {
   budget,
   costs,
@@ -10,33 +11,28 @@ import {
   type Facility,
 } from "../domain/game";
 import site from "../data/sites/zhushan-tobacco.json";
-export const events = [
-  "1941｜興建菸草站",
-  "2005｜登錄歷史建築",
-  "2013｜撥用地方政府",
-  "2019｜文創進駐",
-];
-export const questions = [
-  "這裡以前有什麼用途？",
-  "以前有哪些人會來這裡？",
-  "有沒有照片或文件可以佐證？",
-  "你一定很討厭這裡吧？",
-  "不用問就知道以前的事。",
-  "請告訴我你的私人電話。",
-];
-export const claims = [
-  "倉儲轉為文創空間",
-  "建築原址保留",
-  "全部木料都是1941年的原件",
-  "2026年仍由同一商家經營",
-];
-export const facilityNames = ["歷史展示", "建築維護", "居民活動", "休憩座椅"];
+import {
+  claims,
+  events,
+  facilityNames,
+  memoryCards,
+  questions,
+  timelineClues,
+} from "../domain/content";
+export {
+  claims,
+  events,
+  facilityNames,
+  memoryCards,
+  questions,
+  timelineClues,
+} from "../domain/content";
 export const hints = [
   "找找「祖師街32號」，想一想建築是自然形成還是人類建造的。",
-  "把四個年份從早排到晚。2013是撥用，不是修復完成。",
+  "讀每張卡的線索：哪件事一定要先發生，下一件事才會發生？",
   "切換到室內找木樑和桌椅，再到正面看看窗。打開熱點後記得按「存入相機」。",
-  "好問題應開放、尊重受訪者，並詢問可供查證的資料。",
-  "用途可能改變、位置可能保留。木料年代與2026營運都需要額外證據。",
+  "好問題能讓對方說出很多故事，而且有禮貌。只能回答「是」或「不是」的問題，聽到的就很少。",
+  "想一想：哪些看得出來改變了？哪些一直沒變？哪些光看照片和文字還不能確定，要再去問、去查？",
   "先保留至少1枚給歷史展示、1枚給維護，再想想居民的生活。",
 ];
 export function Plan({
@@ -187,9 +183,8 @@ export default function Levels({
         <div className="section-intro">
           <span className="eyebrow">HISTORY FILES</span>
           <h2>把散落的時光，重新拼起來。</h2>
-          <p>由早到晚排列四份資料。拖曳交換，或使用每張卡的前移／後移按鈕。</p>
-          <p className="notice">
-            1941完工、2005登錄與2013撥用已由官方資料核實；2019年底進駐由小日子原文佐證。
+          <p>
+            卡片上的年份被擦掉了！讀讀每張卡的線索，從最早排到最近。可以拖曳交換，或按「前移」「後移」。
           </p>
         </div>
         <div className="timeline">
@@ -204,31 +199,34 @@ export default function Levels({
                 setDrag(null);
               }}
             >
-              <span className="year">{events[n].split("｜")[0]}</span>
+              <span className="year" aria-hidden="true">
+                {p + 1}
+              </span>
               <div>
                 <h3>{events[n].split("｜")[1]}</h3>
                 <p>
                   {
                     [
-                      "菸葉收納的產業空間誕生。",
-                      "歷史建築的價值受到重視。",
-                      "移交地方使用的行政階段。",
-                      "空間轉作文化與創意用途。",
+                      "農民把曬好的菸葉送到這裡收放。",
+                      "政府認定它是值得好好保護的老房子。",
+                      "老房子交給竹山鎮公所管理和整修。",
+                      "老房子開了咖啡店和小店，大家可以進去逛。",
                     ][n]
                   }
                 </p>
+                <p className="clue">{timelineClues[n]}</p>
               </div>
               <div className="actions">
                 <button
                   disabled={p === 0}
-                  aria-label={`${events[n]}前移`}
+                  aria-label={`${events[n].split("｜")[1]}前移`}
                   onClick={() => swap(p, p - 1)}
                 >
                   前移
                 </button>
                 <button
                   disabled={p === 3}
-                  aria-label={`${events[n]}後移`}
+                  aria-label={`${events[n].split("｜")[1]}後移`}
                   onClick={() => swap(p, p + 1)}
                 >
                   後移
@@ -242,7 +240,7 @@ export default function Levels({
           target="_blank"
           rel="noreferrer"
         >
-          查閱國家文化資產網
+          看看政府的老房子資料（大人陪你一起看）
         </a>
       </>
     );
@@ -268,7 +266,7 @@ export default function Levels({
         </div>
         <div className="observation-scene">
           <Scene view={d.scene} />
-          <span className="image-tag">教學示意・非實景照片</span>
+          <span className="image-tag">畫的示意圖・不是真的照片</span>
           {current.hotspots.map((h) => (
             <button
               className="hotspot"
@@ -302,16 +300,14 @@ export default function Levels({
                 ? "木樑支撐屋頂，但顏色和紋理不能證明它的年代。"
                 : "仔細觀察形狀、材料與位置，這項設計可能和什麼生活需求有關？"}
             </p>
-            <label>
-              我的觀察筆記
-              <textarea
-                maxLength={10000}
-                value={d.notes[hot] ?? ""}
-                onChange={(e) =>
-                  set({ notes: { ...d.notes, [hot]: e.target.value } })
-                }
-              />
-            </label>
+            <TextField
+              key={hot}
+              label="我的觀察筆記"
+              optional
+              value={d.notes[hot] ?? ""}
+              onChange={(v) => set({ notes: { ...d.notes, [hot]: v } })}
+              starters={["我看到它的形狀像", "它可能是用來"]}
+            />
             <button
               className="primary"
               onClick={() =>
@@ -335,8 +331,7 @@ export default function Levels({
               {d.observed.includes(hot) ? "✓ 已存入相機" : "▣ 存入相機"}
             </button>
             <p className="micro">
-              儲存 scene-illustration
-              素材與熱點名稱，不會啟用裝置攝影機。真實局部照片待授權替換。
+              相機只會記下你找到的線索，不會打開平板的鏡頭。
             </p>
           </section>
         )}
@@ -415,24 +410,57 @@ export default function Levels({
               <b>模擬回答：</b>
               {
                 [
-                  "「我想像以前菸農會把菸葉送來。教育部走讀資料記載這裡是菸葉收納場所。」",
-                  "「可以調查菸農、工作人員與附近居民，各自怎麼使用這個地方。」",
-                  "「請查看文化資產網與歷史照片。我的模擬說法不能當作真實訪談證據。」",
+                  "「我記得以前菸農會把菸葉送來這裡。政府的資料也寫著，這裡是收放菸葉的地方。」",
+                  "「有種菸的農民、在這裡工作的人，還有住在附近的居民，大家都會來。」",
+                  "「可以去看政府的老房子資料和老照片。我說的只是我的記憶，要查一查才知道對不對喔。」",
                 ][n]
               }
             </p>
           ))}
-        <label>
-          訪談筆記
-          <textarea
-            value={d.interview}
-            maxLength={10000}
-            onChange={(e) => set({ interview: e.target.value })}
-            placeholder="我聽到了什麼？還需要什麼證據？"
-          />
-        </label>
+        <h3>這句話是「回憶」，還是「有資料可以查」？</h3>
+        {memoryCards.map((c, n) => (
+          <fieldset className="memory-card" key={c.who}>
+            <legend>
+              {c.who}：{c.text}
+            </legend>
+            {[
+              ["回憶", "是回憶"],
+              ["資料", "有資料可以查"],
+            ].map(([v, t]) => (
+              <label className="choice" key={v}>
+                <input
+                  type="radio"
+                  name={"memory" + n}
+                  checked={(d.memory ?? [])[n] === v}
+                  onChange={() =>
+                    set({
+                      memory: [0, 1].map((k) =>
+                        k === n ? v : ((d.memory ?? [])[k] ?? ""),
+                      ),
+                    })
+                  }
+                />
+                {t}
+              </label>
+            ))}
+            {(d.memory ?? [])[n] && (
+              <p className="response">
+                {(d.memory ?? [])[n] === c.answer ? "✓ 對！" : "再想想："}
+                {c.why}
+              </p>
+            )}
+          </fieldset>
+        ))}
+        <TextField
+          label="訪談筆記"
+          optional
+          value={d.interview}
+          onChange={(v) => set({ interview: v })}
+          placeholder="我聽到了什麼？還需要什麼證據？"
+          starters={["我聽到", "我還想查查看"]}
+        />
         <p className="notice">
-          以上人物與話語均為教學模擬，不是居民原話。史料事實：教育部介紹記載早期菸葉收納用途。
+          這些人物和對話是老師設計的練習，不是真的居民說的話。
         </p>
       </>
     );
@@ -440,7 +468,7 @@ export default function Levels({
     return (
       <>
         <div className="comparison">
-          {["2013論文｜修復前紀錄", "2020｜修復後實景"].map((v, n) => (
+          {["以前｜整修前", "現在｜2020年整修後"].map((v, n) => (
             <figure key={v}>
               <div
                 className={"annotation-image " + (mark === n ? "marking" : "")}
@@ -480,7 +508,7 @@ export default function Levels({
                     aria-label={`放大${v}`}
                   >
                     <Scene />
-                    <span>示意佔位・非歷史影像</span>
+                    <span>畫的示意圖・不是老照片</span>
                   </button>
                 )}
                 {d.annotations
@@ -503,8 +531,8 @@ export default function Levels({
                 <b>{v}</b>
                 <p>
                   {n === 0
-                    ? "蔡柏儀論文圖3-41，印刷頁55／PDF頁64；照片拍攝年份未明，尚缺再利用授權。"
-                    : "已取得2020年開放授權照片；另可閱讀2021年鏡週刊報導。"}
+                    ? "整修前的真實照片在大學的研究報告裡，請和老師一起點「查看來源」。"
+                    : "這是2020年拍的真實照片。"}
                 </p>
                 <a
                   href={
@@ -541,11 +569,9 @@ export default function Levels({
             ))}
           </ol>
         )}
-        <p className="micro">
-          標註替代操作：也可在下方「我的觀察」欄輸入位置與內容。
-        </p>
+        <p className="micro">也可以直接在下面「我的觀察」寫下你看到的地方。</p>
         <p className="notice">
-          修復前照片尚缺再利用授權，以來源連結與示意佔位替代；未確認同角度，疊圖滑桿未啟用。請依資料文字分類，不能把示意圖當作史料證據。
+          左邊是畫的示意圖，不是真的老照片。請讀每張卡片的文字來分類。
         </p>
         {claims.map((v, n) => (
           <div className="classify" key={v}>
@@ -580,12 +606,12 @@ export default function Levels({
                   })
                 }
               >
-                <option value="">選擇原因（不計分）</option>
+                <option value="">選擇原因（選填）</option>
                 {[
-                  "用途描述不同",
-                  "地址與原址資料",
-                  "需要木料調查報告",
-                  "需要最新營運資料",
+                  "以前和現在的用途不一樣",
+                  "地址資料一直是同一個地方",
+                  "要看整修報告才知道",
+                  "要問現在的管理單位才知道",
                 ].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
@@ -593,15 +619,24 @@ export default function Levels({
             </label>
           </div>
         ))}
+        <h3>寫下你的研究（最重要的一段）</h3>
+        <p className="micro">
+          點下面的句子開頭，補完後半句就好；也可以按 🎤 用說的。
+        </p>
         {(["observation", "inference", "proof"] as const).map((key, n) => (
-          <label key={key}>
-            {["我的觀察", "我的推論", "支持的證據／仍需查證"][n]}
-            <textarea
-              value={d[key]}
-              maxLength={10000}
-              onChange={(e) => set({ [key]: e.target.value })}
-            />
-          </label>
+          <TextField
+            key={key}
+            label={["我的觀察", "我的推論", "支持的證據／仍需查證"][n]}
+            value={d[key]}
+            onChange={(v) => set({ [key]: v })}
+            starters={
+              [
+                ["我看到", "照片裡的"],
+                ["所以我猜", "我覺得可能是因為"],
+                ["我的證據是", "但我還要查"],
+              ][n]
+            }
+          />
         ))}
         {zoom !== null && (
           <div
@@ -618,9 +653,7 @@ export default function Levels({
                 關閉放大
               </button>
               <Scene />
-              <p>
-                示意佔位，不是真實的{zoom === 0 ? "2013" : "2020–2021"}年照片。
-              </p>
+              <p>這是畫的示意圖，不是真的照片。</p>
             </div>
           </div>
         )}
@@ -697,9 +730,12 @@ export default function Levels({
       <fieldset>
         <legend>我為什麼這樣安排？</legend>
         {[
-          ["balance", "同時保存歷史，照顧居民的活動與生活"],
-          ["shops", "全部改成商店，歷史和居民需求不重要"],
-          ["closed", "永遠封閉，任何人都不能使用"],
+          [
+            "balance",
+            "老房子要照顧好、讓大家認識歷史，也要留地方給居民活動和休息",
+          ],
+          ["shops", "多開幾家店，讓更多遊客來竹山消費"],
+          ["closed", "全部用來展示歷史，居民的活動到別的地方辦"],
         ].map(([v, t]) => (
           <label className="choice" key={v}>
             <input
@@ -712,15 +748,14 @@ export default function Levels({
           </label>
         ))}
       </fieldset>
-      <label>
-        給家鄉的一份提案（不自動判分）
-        <textarea
-          maxLength={10000}
-          value={d.proposal}
-          onChange={(e) => set({ proposal: e.target.value })}
-          placeholder="我希望保留……，也希望讓居民可以……"
-        />
-      </label>
+      <TextField
+        label="給家鄉的一份提案"
+        optional
+        value={d.proposal}
+        onChange={(v) => set({ proposal: v })}
+        placeholder="我希望保留……，也希望讓居民可以……"
+        starters={["我希望保留", "也希望讓居民可以"]}
+      />
     </>
   );
 }

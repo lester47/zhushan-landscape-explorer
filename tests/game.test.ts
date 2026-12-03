@@ -10,12 +10,15 @@ import {
   type Draft,
   type Game,
 } from "../src/domain/game";
+import { reportSections } from "../src/domain/report";
+import { Document, Packer, Paragraph } from "docx";
 function answers(): Draft[] {
   const a = Array.from({ length: 6 }, draft);
   Object.assign(a[0], { found: true, landscape: "人文景觀" });
   a[1].order = [0, 1, 2, 3];
   a[2].observed = ["木樑", "窗", "桌椅"];
   a[3].questions = [0, 1, 2];
+  a[3].memory = ["回憶", "資料"];
   a[4].classes = ["改變", "保留", "待查證", "待查證"];
   Object.assign(a[5], {
     facilities: [
@@ -174,5 +177,53 @@ describe("portable save validation", () => {
     const g = fresh();
     (g.results as unknown[])[0] = false;
     expect(() => validate(g)).toThrow();
+  });
+});
+
+describe("student report and older saves", () => {
+  it("accepts saves made before the memory question and the wish box", () => {
+    const old = JSON.parse(JSON.stringify(completed()));
+    delete old.wish;
+    old.drafts.forEach((d: Record<string, unknown>) => delete d.memory);
+    const g = validate(old);
+    expect(g.wish).toBe("");
+    expect(g.drafts[3].memory).toEqual(["", ""]);
+  });
+  it("rejects unknown memory answers", () => {
+    const g = completed();
+    (g.drafts[3].memory as string[]) = ["猜的", ""];
+    expect(() => validate(g)).toThrow();
+  });
+  it("needs both memory answers before the interview can be submitted", () => {
+    const d = answers()[3];
+    d.memory = ["回憶", ""];
+    expect(complete(3, d)).toBe(false);
+  });
+  it("writes every station, the student's words and plain-language answers", () => {
+    const g = completed();
+    g.drafts[4].observation = "我看到窗戶很大";
+    g.drafts[5].proposal = "我希望保留木頭房子";
+    const text = JSON.stringify(reportSections(g));
+    expect(reportSections(g)).toHaveLength(6);
+    for (const s of [
+      "人文景觀",
+      "菸草站蓋好了",
+      "是回憶",
+      "有資料可以查",
+      "我看到窗戶很大",
+      "我希望保留木頭房子",
+      "待查證",
+      "20 / 20",
+    ])
+      expect(text).toContain(s);
+    expect(text).not.toContain("undefined");
+  });
+  it("docx library builds a Word package in this toolchain", async () => {
+    const buf = await Packer.toBuffer(
+      new Document({
+        sections: [{ children: [new Paragraph("竹山")] }],
+      }),
+    );
+    expect(buf.subarray(0, 2).toString()).toBe("PK");
   });
 });
