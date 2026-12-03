@@ -62,3 +62,11 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium PREVIEW_URL='http://localhost:3
 `PREVIEW_URL=https://lester47.github.io/zhushan-landscape-explorer/ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e -- --max-failures=1`：**5 / 5 通過，53.1秒**。原先預覽環境阻擋已透過正式HTTP網址解除，未更改瀏覽器政策。
 
 產出四尺寸首頁與六關截圖、實際通關截圖及handbook-print.pdf。觸控是Chromium hasTouch模擬，不等於實體iPad Safari。人工抽查桌面首頁／第六關與手機建築觀察，其他尺寸已自動檢查水平溢出；PDF尚待逐頁目視。
+
+## 教學翻修版（分支 claude/voice-word-export，2026-12-03）
+
+- `npm run lint`、`npx tsc -b`、`npm run build`：通過。
+- `npm test`：34 / 34 通過（新增：舊存檔相容、回憶判斷必做、Word 內容、docx 產生、語音輸入（模擬辨識）、無語音辨識時的提示、教師通關密語、換下一位同學二次確認）。
+- `PREVIEW_URL=http://localhost:4174/ npm run test:e2e`（vite preview＋Chromium）：5 / 5 通過，含下載 Word 並檢查為有效 .docx（ZIP 標頭）。
+- 下載的 Word 已用 LibreOffice 轉 PDF 目視檢查版面。
+- 尚未驗證：實體 iPad Safari 的語音辨識與 Word 存檔流程。

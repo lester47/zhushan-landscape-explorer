@@ -50,6 +50,7 @@ function fullGame() {
   g.drafts[1].order = [0, 1, 2, 3];
   g.drafts[2].observed = ["木樑", "窗", "桌椅"];
   g.drafts[3].questions = [0, 1, 2];
+  g.drafts[3].memory = ["回憶", "資料"];
   g.drafts[4].classes = ["改變", "保留", "待查證", "待查證"];
   Object.assign(g.drafts[5], {
     facilities: [
@@ -83,13 +84,13 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   expect((await read(page)).results[0]?.bestScore).toBe(20);
   await next(page);
   await page
-    .getByRole("button", { name: "1941｜興建菸草站前移", exact: true })
+    .getByRole("button", { name: "菸草站蓋好了前移", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "2005｜登錄歷史建築前移", exact: true })
+    .getByRole("button", { name: "被列為歷史建築前移", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "2005｜登錄歷史建築前移", exact: true })
+    .getByRole("button", { name: "被列為歷史建築前移", exact: true })
     .click();
   await snapshot(page, "1440-level2");
   await send(page);
@@ -98,7 +99,9 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   await page.getByRole("button", { name: "室內", exact: true }).click();
   for (const hot of ["木樑", "桌椅"]) {
     await page.getByRole("button", { name: new RegExp("＋ " + hot) }).click();
-    await page.getByLabel("我的觀察筆記").fill(hot + "的形狀值得仔細觀察。");
+    await page
+      .getByRole("textbox", { name: "我的觀察筆記" })
+      .fill(hot + "的形狀值得仔細觀察。");
     await page.getByRole("button", { name: /存入相機/ }).click();
   }
   await page.getByRole("button", { name: "正面", exact: true }).click();
@@ -108,33 +111,37 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   await send(page);
   await next(page);
   for (const q of [
-    "這裡以前有什麼用途？",
-    "以前有哪些人會來這裡？",
-    "有沒有照片或文件可以佐證？",
+    "這裡以前是用來做什麼的？",
+    "以前有哪些人會來這裡？他們在這裡做什麼？",
+    "您有沒有老照片或文件，可以讓我們看看？",
   ])
     await page.getByLabel(q, { exact: true }).check();
-  await page.getByLabel("訪談筆記").fill("訪談是線索，還需官方文件佐證。");
+  await page.getByLabel("是回憶").first().click();
+  await page.getByLabel("有資料可以查").nth(1).click();
+  await page
+    .getByRole("textbox", { name: "訪談筆記" })
+    .fill("訪談是線索，還需官方文件佐證。");
   await snapshot(page, "1440-level4");
   await send(page);
   await next(page);
   const claims = [
-    "倉儲轉為文創空間",
-    "建築原址保留",
-    "全部木料都是1941年的原件",
-    "2026年仍由同一商家經營",
+    "以前放菸葉，現在變成咖啡店和小店",
+    "房子還在原來的地方",
+    "所有木頭都是1941年蓋房子時的木頭",
+    "2026年還是同一家店在經營",
   ];
   for (let i = 0; i < 4; i++)
     await page
       .getByLabel(claims[i], { exact: true })
       .selectOption(["改變", "保留", "待查證", "待查證"][i]);
   await page
-    .getByLabel("我的觀察", { exact: true })
+    .getByRole("textbox", { name: "我的觀察", exact: true })
     .fill("建築用途隨時間改變。");
   await page
-    .getByLabel("我的推論", { exact: true })
+    .getByRole("textbox", { name: "我的推論", exact: true })
     .fill("保存歷史也可以帶來新的公共用途。");
   await page
-    .getByLabel("支持的證據／仍需查證", { exact: true })
+    .getByRole("textbox", { name: "支持的證據／仍需查證", exact: true })
     .fill("木料年代仍須修復報告。");
   await snapshot(page, "1440-level5");
   await send(page);
@@ -143,9 +150,11 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   await page.getByRole("button", { name: /建築維護.*1 枚/ }).click();
   await page.getByRole("button", { name: /居民活動.*2 枚/ }).click();
   await page.getByRole("button", { name: /休憩座椅.*1 枚/ }).click();
-  await page.getByLabel("同時保存歷史，照顧居民的活動與生活").check();
   await page
-    .getByLabel("給家鄉的一份提案（不自動判分）")
+    .getByLabel("老房子要照顧好、讓大家認識歷史，也要留地方給居民活動和休息")
+    .check();
+  await page
+    .getByRole("textbox", { name: "給家鄉的一份提案" })
     .fill("先維護建築，再規劃居民活動與歷史展示。");
   const f = page.locator(".facility").first();
   await f.focus();
@@ -170,26 +179,38 @@ test("six stations: interaction, 100 points, refresh, retry and exports", async 
   });
   expect((await read(page)).results.filter(Boolean)).toHaveLength(6);
   await navigate(page, "handbook");
+  await page
+    .getByRole("textbox", { name: /哪裡看不懂/ })
+    .fill("我想看更多老照片。");
+  const wordPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /下載 Word 研究成果/ }).click();
+  const word = await wordPromise;
+  // 無頭 Chromium 會把中文檔名換成 "download"；實際瀏覽器會用中文檔名。
+  expect(word.suggestedFilename()).toMatch(/(研究成果\.docx|^download)$/);
+  const wordPath = await word.path();
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync(wordPath).subarray(0, 2).toString()).toBe("PK");
+  await page.getByText("老師備份用").click();
   const jsonPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "匯出 JSON", exact: true }).click();
-  expect((await jsonPromise).suggestedFilename()).toContain(".json");
+  expect((await jsonPromise).suggestedFilename()).toMatch(
+    /(\.json|^download)$/,
+  );
   const csvPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "匯出 CSV 摘要" }).click();
-  expect((await csvPromise).suggestedFilename()).toContain(".csv");
+  expect((await csvPromise).suggestedFilename()).toMatch(/(\.csv|^download)$/);
   const svgPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "下載規劃圖" }).click();
-  expect((await svgPromise).suggestedFilename()).toContain(".svg");
+  expect((await svgPromise).suggestedFilename()).toMatch(/(\.svg|^download)$/);
   expect(errors).toEqual([]);
 });
 test("bad JSON is rejected and clear requires two steps", async ({ page }) => {
   await navigate(page, "settings");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "invalid.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"version":999}'),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"version":999}'),
+  });
   await expect(page.getByRole("status")).toContainText("版本不相容");
   await page.getByRole("button", { name: "我要清除進度" }).click();
   await expect(

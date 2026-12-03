@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import WelcomeArt from "../components/WelcomeArt";
 import ResearchIcon from "../components/ResearchIcon";
+import TextField from "../components/TextField";
+import { downloadWord } from "../domain/report";
 import Levels, { events, hints, Plan, exportPlan } from "../levels/Levels";
 import {
   badges,
@@ -27,13 +29,15 @@ const descriptions = [
   "分辨觀察、推論與證據",
   "為保存與生活提出新想像",
 ];
+// 簡單的課堂防偷看，不是安全權限控制；密語寫在 README 的教師說明。
+const TEACHER_CODE = "zhushan";
 const feedback = [
   "菸草站由人興建，與菸葉產業及居民生活相關，因此是人文景觀。",
-  "正確時間線：1941興建、2005登錄、2013撥用、2019年底文創進駐。2013不是修復完成。",
+  "正確順序：1941年蓋好 → 2005年被列為歷史建築 → 2013年交給鎮公所照顧 → 2019年底開了咖啡店和小店。",
   "木樑和窗是建築線索，桌椅提示空間使用；材料年代仍需修復調查報告。",
-  "前三個問題開放、尊重受訪者，並要求佐證；預設立場、不訪問就斷言及索取私人電話都不合宜。",
-  "用途轉變是改變，原址是保留；木料原件比例與2026營運需要更多證據。",
-  "總配置須在10枚以內，展示與維護都要有，並兼顧保存和居民生活。自由提案沒有唯一答案。",
+  "好問題讓對方說出很多故事，也會請對方拿出照片或文件。「是不是1941年蓋的」只能回答是或不是；「一定很臭吧」是先替別人下結論；問住址電話是私人資料，都不適合。回憶很珍貴，但要和資料比對才知道對不對。",
+  "用途從放菸葉變成小店是「改變」；房子還在原地是「保留」；木頭是不是全部原本的、2026年是不是同一家店，光看照片和文章不能確定，所以要「待查證」。",
+  "10枚代幣要用完不超過；展示和維護都要有，老房子才留得住；也要想到居民的生活。提案沒有標準答案，說出你的理由最重要。",
 ];
 function SourceList() {
   return (
@@ -67,6 +71,9 @@ export default function App() {
   const [clearStep, setClearStep] = useState(0);
   const heading = useRef<HTMLElement>(null);
   const [saved, setSaved] = useState(true);
+  const [teacherOk, setTeacherOk] = useState(false);
+  const [teacherCode, setTeacherCode] = useState("");
+  const [nextStep, setNextStep] = useState(0);
   const go = (r: string) => {
     location.hash = r;
     setHint(false);
@@ -181,7 +188,6 @@ export default function App() {
           <a className={route === "handbook" ? "active" : ""} href="#handbook">
             調查手冊 <span className="count">{done}</span>
           </a>
-          <a href="#teacher">教師專區</a>
           <a className="settings-link" href="#settings" aria-label="設定">
             ⚙
           </a>
@@ -230,7 +236,7 @@ export default function App() {
                   </button>
                 </div>
                 <div className="hero-meta">
-                  <span>◷ 約 30–45 分鐘</span>
+                  <span>◷ 約 25–30 分鐘</span>
                   <span>◎ 六站探索任務</span>
                   <span>♧ 國小四年級適用</span>
                 </div>
@@ -310,7 +316,7 @@ export default function App() {
               <div>
                 <h2>一座建築，許多種生活。</h2>
                 <p>
-                  竹山菸草站曾是菸葉收納與產業作業場所。老建築經歷登錄、撥用與空間再利用，留下地方產業與生活的線索。
+                  竹山菸草站以前是農民送菸葉來收放的地方。後來它被列為要保護的老房子，整修後變成大家可以進去逛的小店。一座房子，藏著竹山人生活的改變。
                 </p>
                 <p>
                   我們研究的是景觀、歷史與公共生活。你的任務是觀察、訪問、查證，再提出照顧家鄉的想法。
@@ -446,7 +452,7 @@ export default function App() {
                             "依地址線索定位，並判斷景觀類型。",
                             "排列四份年代資料，從最早到最近。",
                             "在不同場景找出木樑、窗、桌椅，並存入相機。",
-                            "選三個合宜問題，記錄與查證受訪內容。",
+                            "選三個好問題，再判斷兩句話是回憶還是有資料可以查。",
                             "完成四張線索卡分類，再留下自己的觀察。",
                             "配置10枚以內代幣，選擇規劃理由。",
                           ][level]
@@ -577,16 +583,46 @@ export default function App() {
                 </p>
               </div>
             </div>
-            <div className="actions no-print">
-              <button className="primary" onClick={() => window.print()}>
-                列印／儲存 PDF
-              </button>
-              <button onClick={exportJSON}>匯出 JSON</button>
-              <button onClick={csv}>匯出 CSV 摘要</button>
-              <button onClick={() => exportPlan(g.drafts[5])}>
-                下載規劃圖
-              </button>
-            </div>
+            <section className="download-box no-print">
+              <h2>把研究成果帶回家</h2>
+              <p>
+                下載 Word 檔，存到自己的電腦或平板，再交給老師。也可以直接列印。
+              </p>
+              <div className="actions">
+                <button
+                  className="primary large"
+                  onClick={async () => {
+                    setMessage("⏳ 正在做你的 Word 檔…");
+                    try {
+                      await downloadWord(g);
+                      setMessage(
+                        "✅ 已下載 Word 研究成果，請到「下載」或「檔案」找找看。",
+                      );
+                    } catch {
+                      setMessage(
+                        "😢 Word 檔沒有做成功，請再按一次，或改用列印。",
+                      );
+                    }
+                  }}
+                >
+                  📄 下載 Word 研究成果
+                </button>
+                <button onClick={() => window.print()}>
+                  🖨️ 列印／存成 PDF
+                </button>
+                <button onClick={() => exportPlan(g.drafts[5])}>
+                  下載規劃圖
+                </button>
+              </div>
+              {message && <p role="status">{message}</p>}
+              <details className="micro">
+                <summary>老師備份用</summary>
+                <div className="actions">
+                  <button onClick={exportJSON}>匯出 JSON</button>
+                  <button onClick={csv}>匯出 CSV 摘要</button>
+                </div>
+              </details>
+            </section>
             <div className="evidence-grid">
               {evidence.map((e, i) => (
                 <article className={g.results[i] ? "collected" : ""} key={e}>
@@ -663,8 +699,48 @@ export default function App() {
                 <li>取得照片使用同意，補充拍攝日期及來源。</li>
               </ul>
             </section>
-            <h2>研究資料來源</h2>
-            <SourceList />
+            <section className="wish-box">
+              <h2>🌠 我給研究所的建議</h2>
+              <TextField
+                label="哪裡看不懂？想看什麼照片？希望多一個什麼關卡？"
+                optional
+                value={g.wish ?? ""}
+                onChange={(v) => setG((old) => ({ ...old, wish: v }))}
+                starters={["我看不懂", "我想看更多", "我希望可以"]}
+              />
+              <p className="micro">這段會一起放進 Word 檔交給老師。</p>
+            </section>
+            <details className="sources-details">
+              <summary>研究資料來源（可以和大人一起看）</summary>
+              <SourceList />
+            </details>
+            <section className="danger no-print">
+              <h2>換下一位同學</h2>
+              <p>
+                共用平板時用。請先按上面的「下載 Word
+                研究成果」，再清除這台平板上的紀錄。
+              </p>
+              {nextStep === 0 ? (
+                <button onClick={() => setNextStep(1)}>換下一位同學</button>
+              ) : (
+                <>
+                  <p role="alert">
+                    你的 Word 檔下載好了嗎？清除後，這台平板上的紀錄會不見。
+                  </p>
+                  <button
+                    onClick={() => {
+                      setG(fresh());
+                      setWarning("");
+                      setNextStep(0);
+                      go("intro");
+                    }}
+                  >
+                    下載好了，清除並換人
+                  </button>
+                  <button onClick={() => setNextStep(0)}>還沒，先不要</button>
+                </>
+              )}
+            </section>
           </section>
         )}
         {route === "sources" && (
@@ -682,7 +758,7 @@ export default function App() {
             <span className="eyebrow">FOR EDUCATORS</span>
             <h1>陪孩子從觀察走向探究</h1>
             <p>
-              適用國小四年級社會科「景觀與生活」，建議30–45分鐘，單人或雙人共學。無倒數、無生命值、不蒐集個資。
+              適用國小四年級社會科「景觀與生活」，建議25–30分鐘，單人或雙人共學。無倒數、無生命值、不蒐集個資。
             </p>
             <div className="teacher-guide">
               <h2>課堂流程</h2>
@@ -693,52 +769,78 @@ export default function App() {
               <p>
                 這是本機教學輔助，沒有安全權限控制。只能查看此瀏覽器的紀錄，不提供跨裝置同步或全班排行榜。
               </p>
-              <details>
-                <summary>顯示標準答案與評量規準</summary>
-                {titles.map((t, i) => (
-                  <section key={t}>
-                    <h3>
-                      {t}（{[20, 15, 15, 15, 20, 15][i]}分）
-                    </h3>
-                    <p>{feedback[i]}</p>
-                    <p>
-                      {
-                        [
-                          "定位10分、人文景觀10分。",
-                          "每組正確相鄰年代各5分，共15分。",
-                          "木樑、窗、桌椅各5分。",
-                          "三個合宜問題各5分。",
-                          "改變、保留、待查證、待查證各5分。",
-                          "合法預算5分、展示與維護都有5分、兼顧保存生活的理由5分。",
-                        ][i]
-                      }
-                    </p>
-                  </section>
-                ))}
-              </details>
-              <details>
-                <summary>查看本機研究紀錄</summary>
-                <p>研究員：{g.nickname}</p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>任務</th>
-                      <th>首次</th>
-                      <th>最佳</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              {teacherOk ? (
+                <>
+                  <details>
+                    <summary>顯示標準答案與評量規準</summary>
                     {titles.map((t, i) => (
-                      <tr key={t}>
-                        <td>{t}</td>
-                        <td>{g.results[i]?.firstScore ?? "未提交"}</td>
-                        <td>{g.results[i]?.bestScore ?? "未提交"}</td>
-                      </tr>
+                      <section key={t}>
+                        <h3>
+                          {t}（{[20, 15, 15, 15, 20, 15][i]}分）
+                        </h3>
+                        <p>{feedback[i]}</p>
+                        <p>
+                          {
+                            [
+                              "定位10分、人文景觀10分。",
+                              "每組正確相鄰年代各5分，共15分。",
+                              "木樑、窗、桌椅各5分。",
+                              "三個合宜問題各5分。",
+                              "改變、保留、待查證、待查證各5分。",
+                              "合法預算5分、展示與維護都有5分、兼顧保存生活的理由5分。",
+                            ][i]
+                          }
+                        </p>
+                      </section>
                     ))}
-                  </tbody>
-                </table>
-                <button onClick={csv}>匯出本機摘要</button>
-              </details>
+                  </details>
+                  <details>
+                    <summary>查看本機研究紀錄</summary>
+                    <p>研究員：{g.nickname}</p>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>任務</th>
+                          <th>首次</th>
+                          <th>最佳</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {titles.map((t, i) => (
+                          <tr key={t}>
+                            <td>{t}</td>
+                            <td>{g.results[i]?.firstScore ?? "未提交"}</td>
+                            <td>{g.results[i]?.bestScore ?? "未提交"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <button onClick={csv}>匯出本機摘要</button>
+                  </details>
+                </>
+              ) : (
+                <form
+                  className="teacher-gate"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (teacherCode.trim().toLowerCase() === TEACHER_CODE) {
+                      setTeacherOk(true);
+                      setTeacherCode("");
+                    } else setMessage("通關密語不對，請老師再確認一次。");
+                  }}
+                >
+                  <label>
+                    老師通關密語（看答案與學生紀錄用）
+                    <input
+                      value={teacherCode}
+                      onChange={(e) => setTeacherCode(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </label>
+                  <button type="submit">打開教師資料</button>
+                  {message && <p role="status">{message}</p>}
+                </form>
+              )}
               <h2>以證據為核心的回饋</h2>
               <p>
                 除了分數，更留意孩子能否分辨「我看見的」「我推測的」與「我還要查證的」。自由文字與提案不自動評分，請教師依觀察具體程度、引用來源與公共利益考量給予回饋。

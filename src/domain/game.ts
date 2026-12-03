@@ -3,7 +3,7 @@ export const titles = [
   "地圖定位",
   "時光隧道",
   "建築觀察",
-  "採集聲音",
+  "人物訪談",
   "今昔比較",
   "未來設計",
 ];
@@ -34,6 +34,7 @@ export type Draft = {
   observed: string[];
   scene: string;
   questions: number[];
+  memory: string[];
   person: number;
   classes: string[];
   observation: string;
@@ -53,6 +54,7 @@ export type Game = {
   results: (Result | null)[];
   drafts: Draft[];
   sound: boolean;
+  wish?: string;
 };
 export function draft(): Draft {
   return {
@@ -64,6 +66,7 @@ export function draft(): Draft {
     observed: [],
     scene: "正面",
     questions: [],
+    memory: ["", ""],
     person: 0,
     classes: ["", "", "", ""],
     observation: "",
@@ -84,6 +87,7 @@ export function fresh(): Game {
     results: Array(6).fill(null),
     drafts: Array.from({ length: 6 }, draft),
     sound: false,
+    wish: "",
   };
 }
 export function budget(f: Facility[]) {
@@ -94,7 +98,7 @@ export function complete(i: number, d: Draft) {
     d.found && !!d.landscape,
     d.order.length === 4 && new Set(d.order).size === 4,
     ["木樑", "窗", "桌椅"].every((x) => d.observed.includes(x)),
-    d.questions.length === 3,
+    d.questions.length === 3 && (d.memory ?? []).every(Boolean),
     d.classes.every(Boolean),
     d.facilities.length > 0 && !!d.reason,
   ][i];
@@ -167,6 +171,13 @@ export function validate(value: unknown): Game {
     g.drafts.length !== 6
   )
     throw Error("手冊格式不正確");
+  if (g.wish === undefined) g.wish = "";
+  if (typeof g.wish !== "string" || g.wish.length > 10000)
+    throw Error("手冊格式不正確");
+  g.drafts.forEach((d) => {
+    if (d && typeof d === "object" && d.memory === undefined)
+      d.memory = ["", ""];
+  });
   const caps = [20, 15, 15, 15, 20, 15];
   g.results.forEach((r, i) => {
     if (
@@ -234,6 +245,9 @@ export function validate(value: unknown): Game {
       d.questions.length > 3 ||
       new Set(d.questions).size !== d.questions.length ||
       !d.questions.every((n) => Number.isInteger(n) && n >= 0 && n < 6) ||
+      !Array.isArray(d.memory) ||
+      d.memory.length !== 2 ||
+      !d.memory.every((s) => ["", "回憶", "資料"].includes(s)) ||
       !Number.isInteger(d.person) ||
       d.person < 0 ||
       d.person > 2 ||
