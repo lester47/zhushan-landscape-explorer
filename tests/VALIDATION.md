@@ -54,3 +54,11 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium PREVIEW_URL='http://localhost:3
 - 主代理回報 CUA `getState` 無法初始化：`gaas-browser node_repl sandbox cannot be disabled`。
 - 曾實際嘗試系統Chromium載入正式 `dist/index.html`，被管理政策以 `net::ERR_BLOCKED_BY_ADMINISTRATOR` 拒絕；瀏覽器已關閉，沒有修改或繞過政策，不再使用file載入替代方式。
 - 因此目前尚無瀏覽器逐關實測、視覺目視驗收或正式截圖；不可把happy-dom或單元測試當作這些項目通過。
+
+## 正式部署後Chromium實測
+
+2026-12-03，正式網址 https://lester47.github.io/zhushan-landscape-explorer/ 。
+
+`PREVIEW_URL=https://lester47.github.io/zhushan-landscape-explorer/ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e -- --max-failures=1`：**5 / 5 通過，53.1秒**。原先預覽環境阻擋已透過正式HTTP網址解除，未更改瀏覽器政策。
+
+產出四尺寸首頁與六關截圖、實際通關截圖及handbook-print.pdf。觸控是Chromium hasTouch模擬，不等於實體iPad Safari。人工抽查桌面首頁／第六關與手機建築觀察，其他尺寸已自動檢查水平溢出；PDF尚待逐頁目視。

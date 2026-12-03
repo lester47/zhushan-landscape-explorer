@@ -1,5 +1,9 @@
 # 穿越時光・竹山菸草站探險記
 
+正式網站：https://lester47.github.io/zhushan-landscape-explorer/
+
+已啟用GitHub Actions自動部署；推送main會先執行lint、25項測試與build，再發布GitHub Pages。
+
 國小四年級社會科「景觀與生活」的虛擬踏查學習遊戲。React 19、TypeScript、Vite、Leaflet；純前端，無須帳號、後端或 API 金鑰。第一個研究場域是竹山菸草站。
 
 ## 安裝與啟動
